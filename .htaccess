@@ -1,0 +1,13 @@
+Options -Indexes
+DirectoryIndex index.php index.html
+
+<FilesMatch "^(\.env|composer\.json|composer\.lock|README\.md|PRD\.md|database\.php|.*\.sql)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(ini|log|bak|config)$">
+    Require all denied
+</FilesMatch>
+
+ErrorDocument 404 /404.php
+ErrorDocument 500 /500.php

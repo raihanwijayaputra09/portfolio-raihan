@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raihan Wijayaputra — Code. Punk. Futsal.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #0f0f0f;
+    --bg3: #141414;
+    --acid: #a8ff00;
+    --acid2: #00ffaa;
+    --punk: #ff2d6b;
+    --dim: #2a2a2a;
+    --mid: #555;
+    --text: #c8c8c8;
+    --white: #f0f0f0;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+    --ui: 'Space Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--acid);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: difference;
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--acid);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.4;
+    transition: all 0.15s ease;
+  }
+
+  /* Scanlines */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* Noise texture */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 8999;
+    opacity: 0.5;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--acid); }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 16px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--dim);
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--punk); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--mid);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--acid);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--acid); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.65rem; color: var(--mid); letter-spacing: 2px;
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--acid2);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* SECTION COMMON */
+  section { padding: 120px 48px; position: relative; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: '//';
+    color: var(--punk);
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 4px;
+    color: var(--white);
+    line-height: 0.95;
+    margin-bottom: 48px;
+  }
+
+  /* ============ HERO ============ */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(168,255,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,255,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift { to { background-position: 60px 60px; } }
+
+  .hero-content { position: relative; z-index: 1; max-width: 900px; }
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 6px;
+    color: var(--acid2);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s forwards 0.2s;
+  }
+  .hero-name {
+    font-family: var(--display);
+    font-size: clamp(4rem, 12vw, 10rem);
+    letter-spacing: 6px;
+    line-height: 0.9;
+    color: var(--white);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 0.4s;
+  }
+  .hero-name .glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--acid);
+  }
+  .hero-name .glitch::before,
+  .hero-name .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    width: 100%;
+  }
+  .hero-name .glitch::before {
+    color: var(--punk);
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+  .hero-name .glitch::after {
+    color: var(--acid2);
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+  @keyframes glitch1 {
+    0%,90%,100%{transform:translate(0)} 92%{transform:translate(-3px,1px)} 94%{transform:translate(3px,-1px)} 96%{transform:translate(-3px)}
+  }
+  @keyframes glitch2 {
+    0%,90%,100%{transform:translate(0)} 91%{transform:translate(3px,-1px)} 93%{transform:translate(-3px,2px)} 95%{transform:translate(2px)}
+  }
+
+  .hero-tagline {
+    font-family: var(--display);
+    font-size: clamp(1.2rem, 3vw, 2.4rem);
+    letter-spacing: 8px;
+    color: var(--mid);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 0.6s;
+  }
+  .hero-tagline .t1 { color: var(--acid); }
+  .hero-tagline .t2 { color: var(--punk); }
+  .hero-tagline .t3 { color: var(--acid2); }
+
+  .hero-typing {
+    font-size: 0.85rem;
+    color: var(--acid);
+    margin-bottom: 48px;
+    height: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 0.8s;
+  }
+  .hero-typing::after {
+    content: '|';
+    animation: blink 0.7s infinite;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 1s;
+  }
+  .btn {
+    padding: 12px 28px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-primary {
+    background: var(--acid);
+    color: var(--bg);
+    border-color: var(--acid);
+  }
+  .btn-primary:hover { background: transparent; color: var(--acid); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--dim);
+  }
+  .btn-ghost:hover { border-color: var(--acid); color: var(--acid); }
+
+  .hero-deco {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 40%; opacity: 0.08; pointer-events: none;
+    font-family: var(--display);
+    font-size: 20vw;
+    line-height: 1;
+    color: var(--acid);
+    user-select: none;
+    letter-spacing: -10px;
+  }
+
+  .hero-stats {
+    position: absolute; bottom: 48px; right: 48px;
+    display: flex; gap: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s forwards 1.2s;
+  }
+  .stat-item { text-align: right; }
+  .stat-num {
+    font-family: var(--display);
+    font-size: 2.5rem;
+    color: var(--acid);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.6rem; letter-spacing: 3px; color: var(--mid); text-transform: uppercase; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* ============ ABOUT ============ */
+  #about {
+    background: var(--bg2);
+    border-top: 1px solid var(--dim);
+    border-bottom: 1px solid var(--dim);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-bio {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: var(--text);
+    margin-bottom: 32px;
+  }
+  .about-bio .highlight { color: var(--acid); }
+  .about-bio .punk-hl { color: var(--punk); }
+
+  .about-tags {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px;
+  }
+  .tag {
+    padding: 4px 12px;
+    border: 1px solid var(--dim);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--mid);
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--acid); color: var(--acid); }
+  .tag.acid { border-color: var(--acid); color: var(--acid); }
+  .tag.punk { border-color: var(--punk); color: var(--punk); }
+
+  .about-hobbies { display: flex; flex-direction: column; gap: 20px; }
+  .hobby-card {
+    padding: 20px 24px;
+    border: 1px solid var(--dim);
+    background: var(--bg3);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .hobby-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--acid);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s;
+  }
+  .hobby-card:hover { border-color: rgba(168,255,0,0.3); }
+  .hobby-card:hover::before { transform: scaleY(1); }
+  .hobby-card.punk-card::before { background: var(--punk); }
+  .hobby-card.cyan-card::before { background: var(--acid2); }
+  .hobby-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .hobby-title { font-size: 0.75rem; letter-spacing: 3px; color: var(--white); text-transform: uppercase; margin-bottom: 6px; }
+  .hobby-desc { font-size: 0.75rem; color: var(--mid); line-height: 1.7; }
+
+  /* ============ EDUCATION ============ */
+  #education { background: var(--bg); }
+  .edu-timeline { position: relative; padding-left: 32px; }
+  .edu-timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px; background: var(--dim);
+  }
+  .edu-item {
+    position: relative;
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.5s;
+  }
+  .edu-item.visible { opacity: 1; transform: translateX(0); }
+  .edu-dot {
+    position: absolute; left: -38px; top: 6px;
+    width: 12px; height: 12px;
+    border: 2px solid var(--acid);
+    background: var(--bg);
+    transform: rotate(45deg);
+  }
+  .edu-year {
+    font-size: 0.65rem; letter-spacing: 3px; color: var(--acid); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .edu-school { font-family: var(--display); font-size: 1.6rem; letter-spacing: 2px; color: var(--white); margin-bottom: 4px; }
+  .edu-major { font-size: 0.75rem; color: var(--mid); letter-spacing: 2px; }
+  .edu-badge {
+    display: inline-block; margin-top: 10px;
+    padding: 3px 10px; border: 1px solid var(--dim);
+    font-size: 0.6rem; letter-spacing: 2px; color: var(--mid); text-transform: uppercase;
+  }
+
+  /* ============ PORTFOLIO ============ */
+  #portfolio { background: var(--bg2); border-top: 1px solid var(--dim); }
+  .portfolio-filter {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border: 1px solid var(--dim);
+    background: transparent;
+    color: var(--mid);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--acid); color: var(--acid); }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--dim);
+    border: 1px solid var(--dim);
+  }
+  .project-card {
+    background: var(--bg2);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .project-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(168,255,0,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { background: var(--bg3); }
+  .project-card:hover::after { opacity: 1; }
+
+  .project-num {
+    font-size: 0.6rem; letter-spacing: 3px; color: var(--dim);
+    margin-bottom: 16px; display: block;
+  }
+  .project-title {
+    font-family: var(--display);
+    font-size: 1.6rem; letter-spacing: 2px;
+    color: var(--white); margin-bottom: 12px;
+    line-height: 1.1;
+  }
+  .project-desc { font-size: 0.75rem; color: var(--mid); line-height: 1.8; margin-bottom: 20px; }
+  .project-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .stack-badge {
+    padding: 2px 8px; border: 1px solid var(--dim);
+    font-size: 0.6rem; letter-spacing: 1px; color: var(--mid);
+  }
+  .project-links { display: flex; gap: 12px; }
+  .project-link {
+    font-size: 0.65rem; letter-spacing: 2px; color: var(--acid);
+    text-decoration: none; text-transform: uppercase;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .project-link:hover { border-bottom-color: var(--acid); }
+
+  /* ============ ACHIEVEMENTS ============ */
+  #achievements { background: var(--bg); border-top: 1px solid var(--dim); }
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .ach-card {
+    padding: 28px;
+    border: 1px solid var(--dim);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .ach-card::before {
+    content: attr(data-year);
+    position: absolute; right: 16px; bottom: 12px;
+    font-family: var(--display);
+    font-size: 3.5rem;
+    color: rgba(168,255,0,0.06);
+    line-height: 1;
+    letter-spacing: 2px;
+    pointer-events: none;
+  }
+  .ach-card:hover { border-color: rgba(168,255,0,0.4); background: var(--bg3); }
+  .ach-icon { font-size: 1.4rem; margin-bottom: 12px; }
+  .ach-year { font-size: 0.6rem; letter-spacing: 3px; color: var(--acid); margin-bottom: 8px; }
+  .ach-title { font-size: 0.85rem; color: var(--white); letter-spacing: 1px; margin-bottom: 8px; line-height: 1.4; }
+  .ach-desc { font-size: 0.7rem; color: var(--mid); line-height: 1.7; }
+
+  /* ============ MUSIC PLAYER ============ */
+  #music {
+    background: var(--bg2);
+    border-top: 1px solid var(--dim);
+    border-bottom: 1px solid var(--dim);
+  }
+  .music-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .music-text .section-title { margin-bottom: 20px; }
+  .music-desc { font-size: 0.8rem; color: var(--mid); line-height: 1.9; margin-bottom: 32px; }
+
+  .vinyl {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #1a1a1a 0deg, #111 10deg, #1a1a1a 20deg, #111 30deg,
+      #1a1a1a 40deg, #111 50deg, #1a1a1a 60deg, #111 70deg,
+      #1a1a1a 80deg, #111 90deg, #1a1a1a 100deg, #111 110deg,
+      #1a1a1a 120deg, #111 130deg, #1a1a1a 140deg, #111 150deg,
+      #1a1a1a 160deg, #111 170deg, #1a1a1a 180deg, #111 190deg,
+      #1a1a1a 200deg, #111 210deg, #1a1a1a 220deg, #111 230deg,
+      #1a1a1a 240deg, #111 250deg, #1a1a1a 260deg, #111 270deg,
+      #1a1a1a 280deg, #111 290deg, #1a1a1a 300deg, #111 310deg,
+      #1a1a1a 320deg, #111 330deg, #1a1a1a 340deg, #111 350deg,
+      #1a1a1a 360deg
+    );
+    position: relative;
+    box-shadow: 0 0 40px rgba(168,255,0,0.15), 0 0 80px rgba(168,255,0,0.05);
+    animation: spin 8s linear infinite paused;
+    margin: 0 auto;
+  }
+  .vinyl.playing { animation-play-state: running; }
+  .vinyl::before {
+    content: '';
+    position: absolute; inset: 30%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1a1a1a 40%, #333 70%, #111 100%);
+  }
+  .vinyl::after {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--acid);
+    box-shadow: 0 0 12px var(--acid);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .player-controls {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .now-playing {
+    font-size: 0.65rem; letter-spacing: 3px; color: var(--acid); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .track-name { font-family: var(--display); font-size: 1.4rem; letter-spacing: 2px; color: var(--white); margin-bottom: 4px; }
+  .track-artist { font-size: 0.7rem; color: var(--mid); }
+  .progress-bar {
+    height: 2px; background: var(--dim); position: relative; cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%; background: var(--acid); width: 35%;
+    transition: width 0.1s;
+  }
+  .player-btns { display: flex; align-items: center; gap: 20px; }
+  .ctrl-btn {
+    background: none; border: none; color: var(--mid); cursor: pointer;
+    font-size: 1rem; transition: color 0.2s; font-family: var(--mono);
+    padding: 6px;
+  }
+  .ctrl-btn:hover { color: var(--acid); }
+  .ctrl-btn.play {
+    width: 40px; height: 40px;
+    border: 1px solid var(--acid);
+    color: var(--acid);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .playlist { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+  .playlist-item {
+    padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.7rem; cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .playlist-item:hover, .playlist-item.active {
+    border-color: var(--dim); color: var(--acid);
+  }
+  .playlist-item.active { color: var(--acid); }
+  .playlist-item .pt { color: var(--mid); font-size: 0.65rem; }
+
+  /* ============ CONTACT ============ */
+  #contact { background: var(--bg); }
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+  }
+  .contact-bigtext {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 4px;
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+  .contact-bigtext span { color: var(--acid); }
+  .contact-sub { font-size: 0.8rem; color: var(--mid); line-height: 1.9; }
+  .social-links { display: flex; flex-direction: column; gap: 2px; margin-top: 48px; }
+  .social-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--dim);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    group: true;
+  }
+  .social-link:hover { color: var(--acid); padding-left: 12px; }
+  .social-link:hover .arrow { transform: translateX(4px); color: var(--acid); }
+  .social-platform { color: var(--mid); font-size: 0.6rem; letter-spacing: 3px; }
+  .arrow { transition: transform 0.2s; }
+
+  .terminal-box {
+    border: 1px solid var(--dim);
+    background: var(--bg3);
+    overflow: hidden;
+  }
+  .terminal-header {
+    padding: 10px 16px;
+    background: var(--dim);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.65rem; letter-spacing: 2px; color: var(--mid);
+  }
+  .terminal-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .terminal-body { padding: 24px; font-size: 0.75rem; line-height: 2; }
+  .t-line { display: block; }
+  .t-prompt { color: var(--acid); }
+  .t-cmd { color: var(--white); }
+  .t-out { color: var(--mid); }
+  .t-success { color: var(--acid2); }
+  .t-err { color: var(--punk); }
+  .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--acid); animation: blink 1s infinite; vertical-align: middle; }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 32px 48px;
+    border-top: 1px solid var(--dim);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.65rem; letter-spacing: 2px; color: var(--mid);
+  }
+  .footer-left { display: flex; gap: 24px; align-items: center; }
+  .footer-logo { font-family: var(--display); font-size: 1rem; letter-spacing: 4px; color: var(--acid); }
+
+  /* SECTION DIVIDER */
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--acid), transparent);
+    opacity: 0.3;
+    margin: 0;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    section { padding: 80px 20px; }
+    .about-grid, .music-wrapper, .contact-wrapper, .hero-stats { grid-template-columns: 1fr; flex-direction: column; gap: 40px; }
+    .hero-deco { display: none; }
+    .hero-stats { position: static; flex-direction: row; flex-wrap: wrap; gap: 24px; margin-top: 40px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">RW<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#achievements">Achievements</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    <span>AVAILABLE_FOR_HIRE</span>
+  </div>
+</nav>
+
+<!-- ======= HERO ======= -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">&gt; /home/raihan — Software Engineer + Cyber Security + Punk</div>
+    <h1 class="hero-name">
+      <span class="glitch" data-text="RAIHAN">RAIHAN</span><br>
+      WIJAYA<span style="color:var(--punk)">PUTRA</span>
+    </h1>
+    <div class="hero-tagline">
+      <span class="t1">CODE</span> · <span class="t2">PUNK</span> · <span class="t3">FUTSAL</span>
+    </div>
+    <div class="hero-typing" id="typingText"></div>
+    <div class="hero-cta">
+      <a href="#portfolio" class="btn btn-primary">./view_projects.sh</a>
+      <a href="#contact" class="btn btn-ghost">./contact.sh</a>
+    </div>
+  </div>
+  <div class="hero-deco">RW</div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num" id="projCount">0</div>
+      <div class="stat-label">Projects</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="achCount">0</div>
+      <div class="stat-label">Awards</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="yearCount">0</div>
+      <div class="stat-label">Years Coding</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======= ABOUT ======= -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="section-label">About Me</div>
+      <h2 class="section-title">WHO<br>AM I?</h2>
+      <p class="about-bio">
+        Gue <span class="highlight">Raihan Wijayaputra</span> — mahasiswa <span class="highlight">Software Engineering di UPI</span> yang hidup di antara terminal dan senar gitar. Gue build web apps sambil nge-jam punk, nge-debug sambil nonton futsal, dan ngehack (secara etis) karena <span class="punk-hl">cyber security</span> itu bukan cuma karier — itu <span class="punk-hl">lifestyle</span>.
+      </p>
+      <p class="about-bio">
+        Stack gue tumbuh dari rasa penasaran dan tangan yang nggak bisa diem. Kalau bukan nulis code, gue lagi <span class="highlight">genjrang-genjreng gitar punk</span> atau jadi striker di lapangan futsal.
+      </p>
+      <div class="about-tags">
+        <span class="tag acid">PHP</span>
+        <span class="tag acid">MySQL</span>
+        <span class="tag acid">HTML/CSS/JS</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Git</span>
+        <span class="tag punk">Cyber Security</span>
+        <span class="tag punk">Ethical Hacking</span>
+        <span class="tag">Network Security</span>
+        <span class="tag">Penetration Testing</span>
+      </div>
+    </div>
+    <div class="about-hobbies">
+      <div class="hobby-card reveal">
+        <div class="hobby-icon">💻</div>
+        <div class="hobby-title">Software Engineering</div>
+        <div class="hobby-desc">Build web apps full-stack. Dari desain database sampe pixel terakhir di frontend — gue handle sendiri dengan precision.</div>
+      </div>
+      <div class="hobby-card punk-card reveal">
+        <div class="hobby-icon">🔒</div>
+        <div class="hobby-title">Cyber Security</div>
+        <div class="hobby-desc">CTF player, ethical hacker wannabe. Fascinated sama attack vectors, exploit development, dan network forensics.</div>
+      </div>
+      <div class="hobby-card cyan-card reveal">
+        <div class="hobby-icon">🎸</div>
+        <div class="hobby-title">Punk Guitarist</div>
+        <div class="hobby-desc">Power chords, distortion, dan lirik yang honest. Musik punk ngajarin gue satu hal: keep it raw, keep it real.</div>
+      </div>
+      <div class="hobby-card reveal" style="--c:var(--acid2)">
+        <div class="hobby-icon">⚽</div>
+        <div class="hobby-title">Futsal Striker</div>
+        <div class="hobby-desc">Lapangan futsal = stress reliever. Visi, kecepatan, eksekusi — sama persis kayak coding yang bagus.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= EDUCATION ======= -->
+<section id="education">
+  <div class="section-label">Education</div>
+  <h2 class="section-title">LEARNING<br>PATH</h2>
+  <div class="edu-timeline" id="eduTimeline">
+    <!-- Populated by JS / would be PHP fetch -->
+    <div class="edu-item reveal">
+      <div class="edu-dot"></div>
+      <div class="edu-year">2023 — PRESENT</div>
+      <div class="edu-school">UNIVERSITAS PENDIDIKAN INDONESIA</div>
+      <div class="edu-major">S1 Rekayasa Perangkat Lunak (RPL) · Kampus Cibiru</div>
+      <span class="edu-badge">Active</span>
+    </div>
+    <div class="edu-item reveal">
+      <div class="edu-dot"></div>
+      <div class="edu-year">2020 — 2023</div>
+      <div class="edu-school">SMA / SMK</div>
+      <div class="edu-major">Jurusan Teknik Komputer & Jaringan</div>
+      <span class="edu-badge">Completed</span>
+    </div>
+    <div class="edu-item reveal">
+      <div class="edu-dot"></div>
+      <div class="edu-year">2014 — 2020</div>
+      <div class="edu-school">Sekolah Dasar</div>
+      <div class="edu-major">SD Negeri — Garut</div>
+      <span class="edu-badge">Completed</span>
+    </div>
+    <div class="edu-item reveal">
+      <div class="edu-dot"></div>
+      <div class="edu-year">2011 — 2014</div>
+      <div class="edu-school">TK AL-BAYYINAH</div>
+      <div class="edu-major">Taman Kanak-Kanak · Garut, Jawa Barat</div>
+      <span class="edu-badge">Completed</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======= PORTFOLIO ======= -->
+<section id="portfolio">
+  <div class="section-label">Work</div>
+  <h2 class="section-title">SELECTED<br>PROJECTS</h2>
+  <div class="portfolio-filter" id="filterBtns">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="web">Web Dev</button>
+    <button class="filter-btn" data-filter="security">Security</button>
+    <button class="filter-btn" data-filter="tools">Tools</button>
+  </div>
+  <div class="portfolio-grid" id="portfolioGrid">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+<!-- ======= ACHIEVEMENTS ======= -->
+<section id="achievements">
+  <div class="section-label">Recognition</div>
+  <h2 class="section-title">ACHIEVE<br>MENTS</h2>
+  <div class="achievements-grid" id="achGrid">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+<!-- ======= MUSIC ======= -->
+<section id="music">
+  <div class="section-label">Playlist</div>
+  <div class="music-wrapper">
+    <div class="music-text">
+      <h2 class="section-title">PUNK<br>IS NOT<br>DEAD</h2>
+      <p class="music-desc">
+        Gue code paling produktif sambil dengerin punk. Ini playlist gue — campuran classic punk, post-punk, dan hardcore yang jadi soundtrack setiap debugging session.
+      </p>
+      <div style="margin-top:24px">
+        <div class="vinyl" id="vinyl"></div>
+      </div>
+    </div>
+    <div>
+      <div id="playerArea">
+        <div class="now-playing">// NOW PLAYING</div>
+        <div class="track-name" id="trackName">Holiday</div>
+        <div class="track-artist" id="trackArtist">Green Day · American Idiot</div>
+        <br>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <br>
+        <div class="player-btns">
+          <button class="ctrl-btn" id="prevBtn">⏮</button>
+          <button class="ctrl-btn play" id="playBtn">▶</button>
+          <button class="ctrl-btn" id="nextBtn">⏭</button>
+          <span style="font-size:0.65rem;color:var(--mid);margin-left:auto;letter-spacing:2px" id="timeLabel">1:23 / 3:52</span>
+        </div>
+        <div class="playlist" id="playlist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= CONTACT ======= -->
+<section id="contact">
+  <div class="contact-wrapper">
+    <div>
+      <div class="section-label">Contact</div>
+      <h2 class="contact-bigtext">LET'S<br><span>CONNECT</span><br>IRL.</h2>
+      <p class="contact-sub">
+        Mau ngobrol soal project, kolaborasi, atau sekedar ngomongin punk rock dan exploit? Reach out — gue always up.
+      </p>
+      <div class="social-links">
+        <a href="https://github.com/raihanwijayaputra" target="_blank" class="social-link">
+          <span>GitHub</span>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span class="social-platform">@raihanwijayaputra</span>
+            <span class="arrow">→</span>
+          </div>
+        </a>
+        <a href="https://instagram.com/ehan9.0" target="_blank" class="social-link">
+          <span>Instagram</span>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span class="social-platform">@ehan9.0</span>
+            <span class="arrow">→</span>
+          </div>
+        </a>
+        <a href="https://linkedin.com/in/raihanwijayaputra" target="_blank" class="social-link">
+          <span>LinkedIn</span>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span class="social-platform">Raihan Wijayaputra</span>
+            <span class="arrow">→</span>
+          </div>
+        </a>
+        <a href="mailto:raihanwijayaputraa@gmail.com" class="social-link">
+          <span>Email</span>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span class="social-platform">raihanwijayaputraa@gmail.com</span>
+            <span class="arrow">→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <div class="terminal-dot" style="background:#ff5f56"></div>
+          <div class="terminal-dot" style="background:#ffbd2e"></div>
+          <div class="terminal-dot" style="background:#27c93f"></div>
+          <span style="margin-left:8px">raihan@porto:~</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <span class="t-line"><span class="t-prompt">raihan@porto:~$ </span><span class="t-cmd">whoami</span></span>
+          <span class="t-line t-out">raihan wijayaputra — software engineer & security enthusiast</span>
+          <span class="t-line">&nbsp;</span>
+          <span class="t-line"><span class="t-prompt">raihan@porto:~$ </span><span class="t-cmd">cat skills.txt</span></span>
+          <span class="t-line t-out">PHP · MySQL · HTML · CSS · JS · Linux · Git</span>
+          <span class="t-line t-out">Penetration Testing · CTF · Network Security</span>
+          <span class="t-line">&nbsp;</span>
+          <span class="t-line"><span class="t-prompt">raihan@porto:~$ </span><span class="t-cmd">cat hobbies.txt</span></span>
+          <span class="t-line t-out">🎸 punk guitar  ⚽ futsal  💻 coding  🔐 ctf</span>
+          <span class="t-line">&nbsp;</span>
+          <span class="t-line"><span class="t-prompt">raihan@porto:~$ </span><span class="t-cmd">echo $STATUS</span></span>
+          <span class="t-line t-success">✓ open to opportunities · based in Bandung/Garut</span>
+          <span class="t-line">&nbsp;</span>
+          <span class="t-line"><span class="t-prompt">raihan@porto:~$ </span><span class="t-cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <span class="footer-logo">RW.</span>
+    <span>© 2025 Raihan Wijayaputra</span>
+  </div>
+  <span>Built with ❤ + ☕ + 🎸 · PHP + MySQL</span>
+  <span style="color:var(--acid)">Code. Punk. Futsal.</span>
+</footer>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX - 6 + 'px';
+  cursor.style.top = e.clientY - 6 + 'px';
+  ring.style.left = e.clientX - 16 + 'px';
+  ring.style.top = e.clientY - 16 + 'px';
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; ring.style.transform = 'scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; ring.style.transform = 'scale(1)'; });
+});
+
+// ===== TYPING ANIMATION =====
+const phrases = [
+  'Software Engineering Student @ UPI',
+  'Cyber Security Enthusiast',
+  'Punk Guitarist 🎸',
+  'Futsal Striker ⚽',
+  'Full-Stack Web Developer',
+  'CTF Player & Ethical Hacker'
+];
+let pi = 0, ci = 0, deleting = false;
+const typer = document.getElementById('typingText');
+function type() {
+  const cur = phrases[pi];
+  if (!deleting) {
+    typer.textContent = cur.slice(0, ++ci);
+    if (ci === cur.length) { deleting = true; setTimeout(type, 1800); return; }
+  } else {
+    typer.textContent = cur.slice(0, --ci);
+    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 40 : 70);
+}
+type();
+
+// ===== COUNTER ANIMATION =====
+function animateCounter(el, target, suffix='') {
+  let val = 0;
+  const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    val = Math.min(val + step, target);
+    el.textContent = val + suffix;
+    if (val >= target) clearInterval(timer);
+  }, 50);
+}
+setTimeout(() => {
+  animateCounter(document.getElementById('projCount'), 8);
+  animateCounter(document.getElementById('achCount'), 5);
+  animateCounter(document.getElementById('yearCount'), 3, '+');
+}, 1200);
+
+// ===== PROJECTS DATA (simulating DB fetch) =====
+const projects = [
+  {
+    title: 'SecureAuth System', desc: 'Sistem autentikasi multi-layer dengan 2FA, rate limiting, dan SQL injection monitor berbasis PHP + MySQL.', stack: ['PHP 8.2', 'MySQL', 'PDO', '2FA'], link: '#', category: 'security'
+  },
+  {
+    title: 'RaihanPorto', desc: 'Portfolio web app ini sendiri — admin-managed content, dark terminal aesthetic, full security implementation.', stack: ['PHP', 'MySQL', 'HTML/CSS', 'JS'], link: '#', category: 'web'
+  },
+  {
+    title: 'CTF Write-up Blog', desc: 'Platform berbagi write-up CTF challenges dengan syntax highlighting, kategori, dan search system.', stack: ['PHP', 'MySQL', 'Markdown'], link: '#', category: 'security'
+  },
+  {
+    title: 'Network Scanner CLI', desc: 'Tool CLI untuk network scanning dan vulnerability assessment. Built untuk keperluan belajar penetration testing.', stack: ['PHP CLI', 'Linux', 'Bash'], link: '#', category: 'tools'
+  },
+  {
+    title: 'Student Portal UPI', desc: 'Web app manajemen tugas dan jadwal kuliah untuk mahasiswa RPL. Fitur reminder, kelas, dan nilai.', stack: ['PHP', 'MySQL', 'Bootstrap'], link: '#', category: 'web'
+  },
+  {
+    title: 'PunkDB Chord Finder', desc: 'Database chord gitar punk dengan search dan filter berdasarkan band, tuning, dan difficulty.', stack: ['HTML', 'CSS', 'Vanilla JS'], link: '#', category: 'web'
+  },
+];
+
+function renderProjects(filter = 'all') {
+  const grid = document.getElementById('portfolioGrid');
+  const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="project-card">
+      <span class="project-num">${String(i+1).padStart(2,'0')}_${p.category.toUpperCase()}</span>
+      <div class="project-title">${p.title}</div>
+      <div class="project-desc">${p.desc}</div>
+      <div class="project-stack">
+        ${p.stack.map(s => `<span class="stack-badge">${s}</span>`).join('')}
+      </div>
+      <div class="project-links">
+        <a href="${p.link}" class="project-link">→ View Project</a>
+        <a href="#" class="project-link" style="color:var(--mid)">GitHub</a>
+      </div>
+    </div>
+  `).join('');
+}
+renderProjects();
+
+document.getElementById('filterBtns').addEventListener('click', e => {
+  if (!e.target.matches('.filter-btn')) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  renderProjects(e.target.dataset.filter);
+});
+
+// ===== ACHIEVEMENTS =====
+const achievements = [
+  { icon:'🏆', year:'2024', title:'Juara 1 Hackathon UPI', desc:'Membangun solusi keamanan web berbasis AI untuk kompetisi internal kampus dalam 24 jam.' },
+  { icon:'🔐', year:'2024', title:'CTF Top 10 Nasional', desc:'Berhasil masuk top 10 CTF (Capture The Flag) tingkat nasional kategori web exploitation.' },
+  { icon:'🎸', year:'2023', title:'Band Showcase Kampus', desc:'Perform di acara showcase musik kampus sebagai gitaris punk rock dengan 3 original songs.' },
+  { icon:'⚽', year:'2023', title:'Juara 3 Futsal Antar-Prodi', desc:'Striker tim futsal RPL yang berhasil meraih juara 3 turnamen antar program studi UPI Cibiru.' },
+  { icon:'📜', year:'2023', title:'Sertifikasi Web Security', desc:'Menyelesaikan sertifikasi keamanan web dari platform online dengan score 92%.' },
+];
+
+document.getElementById('achGrid').innerHTML = achievements.map(a => `
+  <div class="ach-card reveal" data-year="${a.year}">
+    <div class="ach-icon">${a.icon}</div>
+    <div class="ach-year">${a.year}</div>
+    <div class="ach-title">${a.title}</div>
+    <div class="ach-desc">${a.desc}</div>
+  </div>
+`).join('');
+
+// ===== MUSIC PLAYER =====
+const tracks = [
+  { name: 'Holiday', artist: 'Green Day', duration: '3:52' },
+  { name: 'Blitzkrieg Bop', artist: 'Ramones', duration: '2:14' },
+  { name: 'Anarchy in the U.K.', artist: 'Sex Pistols', duration: '3:32' },
+  { name: 'Should I Stay or Should I Go', artist: 'The Clash', duration: '3:07' },
+  { name: 'Basket Case', artist: 'Green Day', duration: '3:01' },
+];
+let currentTrack = 0, playing = false, progress = 35;
+
+function renderPlaylist() {
+  const pl = document.getElementById('playlist');
+  pl.innerHTML = tracks.map((t,i) => `
+    <div class="playlist-item${i===currentTrack?' active':''}" data-idx="${i}">
+      <span>${t.name} — <span style="color:var(--mid);font-size:0.65rem">${t.artist}</span></span>
+      <span class="pt">${t.duration}</span>
+    </div>
+  `).join('');
+  pl.querySelectorAll('.playlist-item').forEach(el => {
+    el.addEventListener('click', () => {
+      currentTrack = parseInt(el.dataset.idx);
+      updatePlayer();
+    });
+  });
+}
+
+function updatePlayer() {
+  const t = tracks[currentTrack];
+  document.getElementById('trackName').textContent = t.name;
+  document.getElementById('trackArtist').textContent = t.artist + ' · Punk Classics';
+  document.getElementById('timeLabel').textContent = '0:00 / ' + t.duration;
+  renderPlaylist();
+}
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? '⏸' : '▶';
+  document.getElementById('vinyl').classList.toggle('playing', playing);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  currentTrack = (currentTrack + 1) % tracks.length;
+  updatePlayer();
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
+  updatePlayer();
+});
+
+// Fake progress
+setInterval(() => {
+  if (!playing) return;
+  progress = (progress + 0.3) % 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+}, 300);
+
+renderPlaylist();
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .edu-item').forEach(el => observer.observe(el));
+
+// ===== ACTIVE NAV HIGHLIGHT =====
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let curr = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) curr = s.id; });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.style.color = a.getAttribute('href') === `#${curr}` ? 'var(--acid)' : '';
+  });
+});
+</script>
+</body>
+</html>
