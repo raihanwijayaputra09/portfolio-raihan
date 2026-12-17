@@ -129,7 +129,8 @@ function admin_modules(): array
                 ['name' => 'artist', 'label' => 'Artist', 'type' => 'text', 'required' => true, 'max' => 120],
                 ['name' => 'album', 'label' => 'Album', 'type' => 'text', 'max' => 120],
                 ['name' => 'duration', 'label' => 'Duration', 'type' => 'text', 'max' => 10, 'help' => 'Format contoh: 3:52'],
-                ['name' => 'external_url', 'label' => 'External URL', 'type' => 'url', 'max' => 255],
+                ['name' => 'external_url', 'label' => 'YouTube / External URL', 'type' => 'url', 'max' => 255, 'help' => 'Tempel link YouTube (youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...) agar bisa diputar langsung di landing page. Link lain hanya ditampilkan sebagai tombol buka.'],
+                ['name' => 'audio_file', 'label' => 'Upload Audio', 'type' => 'file', 'accept' => 'audio/*', 'help' => 'Opsional. MP3, M4A, OGG, WAV, WEBM, AAC, atau FLAC. Maksimal 15 MB. Jika diunggah, file ini diprioritaskan untuk diputar.'],
                 ['name' => 'sort_order', 'label' => 'Sort Order', 'type' => 'number', 'default' => 0],
                 ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox', 'default' => 1],
             ],
@@ -184,13 +185,18 @@ function admin_find(string $module, int $id): ?array
     return $row ?: null;
 }
 
-function admin_extract_input(array $config, array $source): array
+function admin_extract_input(array $config, array $source, array $existing = []): array
 {
     $data = [];
     foreach ($config['fields'] as $field) {
         $name = $field['name'];
-        if (($field['type'] ?? 'text') === 'checkbox') {
+        $type = $field['type'] ?? 'text';
+        if ($type === 'checkbox') {
             $data[$name] = isset($source[$name]) ? 1 : 0;
+            continue;
+        }
+        if ($type === 'file') {
+            $data[$name] = (string) ($existing[$name] ?? '');
             continue;
         }
 
@@ -345,9 +351,29 @@ function admin_delete(string $module, int $id): void
 {
     $config = admin_module($module);
     $pdo = db_required();
+    $audioFile = null;
+    if ($module === 'music') {
+        try {
+            $existing = admin_find($module, $id);
+            $audioFile = $existing['audio_file'] ?? null;
+        } catch (Throwable $exception) {
+            error_log('admin_delete music lookup failed: ' . $exception->getMessage());
+        }
+    }
+
     $stmt = $pdo->prepare('DELETE FROM `' . $config['table'] . '` WHERE id = :id');
     $stmt->execute(['id' => $id]);
+
+    if ($module === 'music' && is_string($audioFile) && $audioFile !== '') {
+        delete_uploaded_file($audioFile, admin_music_upload_dir());
+    }
+
     activity_log(admin_id(), 'delete_' . $module, 'Menghapus data ID ' . $id);
+}
+
+function admin_music_upload_dir(): string
+{
+    return UPLOADS_PATH . DIRECTORY_SEPARATOR . 'music';
 }
 
 function admin_value(array $row, array $field)

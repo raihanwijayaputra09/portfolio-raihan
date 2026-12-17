@@ -322,3 +322,44 @@ function accent_class(?string $accent): string
     $accent = strtolower((string) $accent);
     return in_array($accent, ['punk', 'cyan'], true) ? $accent . '-card' : '';
 }
+
+function youtube_video_id(?string $url): ?string
+{
+    $value = trim((string) $url);
+    if ($value === '') {
+        return null;
+    }
+
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $value)) {
+        return $value;
+    }
+
+    $parts = parse_url($value);
+    if (!is_array($parts) || empty($parts['host'])) {
+        return null;
+    }
+
+    $host = strtolower((string) $parts['host']);
+    $host = preg_replace('/^(www|m|music)\./', '', $host) ?? $host;
+    if (!in_array($host, ['youtube.com', 'youtu.be', 'youtube-nocookie.com'], true)) {
+        return null;
+    }
+
+    $candidate = null;
+    if ($host === 'youtu.be') {
+        $segments = array_values(array_filter(explode('/', (string) ($parts['path'] ?? ''))));
+        $candidate = $segments[0] ?? null;
+    } else {
+        parse_str((string) ($parts['query'] ?? ''), $query);
+        if (!empty($query['v'])) {
+            $candidate = (string) $query['v'];
+        } else {
+            $segments = array_values(array_filter(explode('/', (string) ($parts['path'] ?? ''))));
+            if (isset($segments[0], $segments[1]) && in_array(strtolower($segments[0]), ['embed', 'shorts', 'live', 'v'], true)) {
+                $candidate = $segments[1];
+            }
+        }
+    }
+
+    return is_string($candidate) && preg_match('/^[A-Za-z0-9_-]{11}$/', $candidate) ? $candidate : null;
+}

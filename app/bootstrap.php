@@ -4,6 +4,7 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 define('APP_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'app');
 define('STORAGE_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'storage');
+define('UPLOADS_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads');
 
 require_once APP_PATH . '/helpers/functions.php';
 

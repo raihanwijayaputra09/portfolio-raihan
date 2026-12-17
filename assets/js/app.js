@@ -208,10 +208,60 @@
 
   // ===== MUSIC PLAYER =====
   runSafely("player", function initPlayer() {
-    const tracks = (Array.isArray(data.tracks) ? data.tracks : []).filter(function (track) {
+    const rawTracks = (Array.isArray(data.tracks) ? data.tracks : []).filter(function (track) {
       return track && typeof track === "object";
     });
-    if (!tracks.length) return;
+    if (!rawTracks.length) return;
+
+    function normalizeYoutubeId(value) {
+      if (typeof value !== "string" || !value.trim()) return null;
+      const candidate = value.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(candidate)) return candidate;
+      try {
+        const url = new URL(candidate, window.location.href);
+        const host = url.hostname.replace(/^(www|m|music)\./i, "").toLowerCase();
+        let id = "";
+        if (host === "youtu.be") {
+          id = url.pathname.split("/").filter(Boolean)[0] || "";
+        } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+          id = url.searchParams.get("v") || "";
+          if (!id) {
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (
+              parts.length > 1 &&
+              ["embed", "shorts", "live", "v"].indexOf(parts[0].toLowerCase()) !== -1
+            ) {
+              id = parts[1];
+            }
+          }
+        }
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function isDirectAudioUrl(value) {
+      if (typeof value !== "string") return false;
+      return /^https?:\/\/[^\s]+\.(mp3|m4a|ogg|oga|wav|webm|aac|flac)([?#].*)?$/i.test(value.trim());
+    }
+
+    const tracks = rawTracks.map(function (track) {
+      const externalUrl = typeof track.external_url === "string" ? track.external_url.trim() : "";
+      const uploadedUrl = typeof track.audio_url === "string" ? track.audio_url.trim() : "";
+      const youtubeId = normalizeYoutubeId(track.youtube_id) || normalizeYoutubeId(externalUrl);
+      let audioUrl = "";
+      if (uploadedUrl && /^(https?:\/\/|\/)/i.test(uploadedUrl)) {
+        audioUrl = uploadedUrl;
+      } else if (externalUrl && !youtubeId && isDirectAudioUrl(externalUrl)) {
+        audioUrl = externalUrl;
+      }
+      return Object.assign({}, track, {
+        _audioUrl: audioUrl,
+        _youtubeId: youtubeId,
+        _externalUrl: /^https?:\/\//i.test(externalUrl) ? externalUrl : ""
+      });
+    });
 
     const trackName = document.getElementById("trackName");
     const trackArtist = document.getElementById("trackArtist");
@@ -224,10 +274,21 @@
     const progressBar = document.getElementById("progressBar");
     const progressFill = document.getElementById("progressFill");
     const playlist = document.getElementById("playlist");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const mediaEmbed = document.getElementById("mediaEmbed");
+    const ytContainer = document.getElementById("ytPlayer");
+    const playerStatus = document.getElementById("playerStatus");
 
     let currentTrack = 0;
     let playing = false;
+    let mode = "none";
+    let currentSourceKey = "";
     let elapsed = 0;
+    let ytPlayer = null;
+    let ytPlayerReady = false;
+    let ytVideoId = "";
+    let ytPending = null;
+    let ytApiRequested = false;
 
     function parseTime(value) {
       const parts = String(value || "0:00")
@@ -239,28 +300,60 @@
       parts.forEach(function (part) {
         seconds = seconds * 60 + part;
       });
-      return seconds > 0 ? seconds : 180;
+      return seconds > 0 ? seconds : 0;
     }
 
     function formatTime(seconds) {
-      const total = Math.max(0, Math.floor(seconds));
+      const total = Math.max(0, Math.floor(Number(seconds) || 0));
       const minutes = Math.floor(total / 60);
       const rest = total % 60;
       return minutes + ":" + String(rest).padStart(2, "0");
     }
 
-    function currentDuration() {
+    function trackSource(track) {
+      if (!track) return { type: "none" };
+      if (track._audioUrl) return { type: "audio", src: track._audioUrl };
+      if (track._youtubeId) return { type: "youtube", id: track._youtubeId };
+      return { type: "none" };
+    }
+
+    function getElapsed() {
+      if (mode === "audio" && audioPlayer) {
+        return Number(audioPlayer.currentTime) || 0;
+      }
+      if (mode === "youtube" && ytPlayer && ytPlayerReady && typeof ytPlayer.getCurrentTime === "function") {
+        return Number(ytPlayer.getCurrentTime()) || 0;
+      }
+      return elapsed;
+    }
+
+    function getDuration() {
+      if (mode === "audio" && audioPlayer) {
+        const audioDuration = Number(audioPlayer.duration);
+        if (isFinite(audioDuration) && audioDuration > 0) return audioDuration;
+      }
+      if (mode === "youtube" && ytPlayer && ytPlayerReady && typeof ytPlayer.getDuration === "function") {
+        const ytDuration = Number(ytPlayer.getDuration());
+        if (isFinite(ytDuration) && ytDuration > 0) return ytDuration;
+      }
       return parseTime(tracks[currentTrack].duration);
     }
 
     function updateProgressUI() {
-      const duration = currentDuration();
-      const percent = Math.min(100, Math.max(0, (elapsed / duration) * 100));
+      const duration = getDuration();
+      const position = Math.max(0, getElapsed());
+      const percent = duration > 0 ? Math.min(100, Math.max(0, (position / duration) * 100)) : 0;
       if (progressFill) progressFill.style.width = percent + "%";
       if (progressBar) progressBar.setAttribute("aria-valuenow", String(Math.round(percent)));
       if (timeLabel) {
-        timeLabel.textContent = formatTime(elapsed) + " / " + formatTime(duration);
+        timeLabel.textContent = formatTime(position) + " / " + formatTime(duration);
       }
+    }
+
+    function setStatus(message) {
+      if (!playerStatus) return;
+      playerStatus.textContent = message || "";
+      playerStatus.hidden = !message;
     }
 
     function renderPlaylist() {
@@ -269,6 +362,13 @@
         .map(function (track, index) {
           const active = index === currentTrack;
           const meta = [track.artist, track.album].filter(Boolean).join(" - ");
+          const source = trackSource(track);
+          const badge =
+            source.type === "youtube"
+              ? '<span class="playlist-badge">YT</span>'
+              : source.type === "audio"
+                ? '<span class="playlist-badge">AUDIO</span>'
+                : "";
           return (
             '<button type="button" class="playlist-item' +
             (active ? " active" : "") +
@@ -282,9 +382,11 @@
             "<small>" +
             escapeHtml(meta || track.artist || "") +
             "</small></span>" +
+            '<span class="playlist-meta">' +
+            badge +
             "<small>" +
-            escapeHtml(track.duration || "0:00") +
-            "</small>" +
+            escapeHtml(track.duration || "") +
+            "</small></span>" +
             "</button>"
           );
         })
@@ -298,9 +400,9 @@
         trackArtist.textContent = [track.artist, track.album].filter(Boolean).join(" - ");
       }
       if (trackExternal) {
-        const url = typeof track.external_url === "string" ? track.external_url : "";
-        if (/^https?:\/\//i.test(url)) {
-          trackExternal.href = url;
+        if (track._externalUrl) {
+          trackExternal.href = track._externalUrl;
+          trackExternal.textContent = track._youtubeId ? "Buka di YouTube ->" : "Open track ->";
           trackExternal.hidden = false;
         } else {
           trackExternal.hidden = true;
@@ -319,18 +421,332 @@
       if (vinyl) vinyl.classList.toggle("playing", playing);
     }
 
+    function pauseMedia() {
+      if (audioPlayer) {
+        try {
+          audioPlayer.pause();
+        } catch (error) {
+          // ignore
+        }
+      }
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.pauseVideo === "function") {
+        try {
+          ytPlayer.pauseVideo();
+        } catch (error) {
+          // ignore
+        }
+      }
+    }
+
+    function handleEnded() {
+      if (tracks.length > 1) {
+        setTrack(currentTrack + 1, true);
+        return;
+      }
+      playing = false;
+      elapsed = 0;
+      updatePlayButton();
+      updateProgressUI();
+    }
+
+    function ensureYoutubeApi() {
+      if (window.YT && window.YT.Player) return true;
+      if (!ytApiRequested && !document.getElementById("youtube-iframe-api")) {
+        ytApiRequested = true;
+        const previousCallback = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          if (typeof previousCallback === "function") previousCallback();
+          const pending = ytPending;
+          ytPending = null;
+          if (pending) createYoutubePlayer(pending.videoId, pending.autoplay);
+        };
+        const script = document.createElement("script");
+        script.id = "youtube-iframe-api";
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        script.onerror = function () {
+          ytApiRequested = false;
+          ytPending = null;
+          playing = false;
+          updatePlayButton();
+          setStatus("Player YouTube gagal dimuat. Periksa koneksi internet atau buka link lagu.");
+        };
+        document.head.appendChild(script);
+      }
+      return !!(window.YT && window.YT.Player);
+    }
+
+    function loadYoutube(videoId, autoplay) {
+      if (!ytContainer) {
+        playing = false;
+        updatePlayButton();
+        setStatus("Area player YouTube tidak ditemukan di halaman.");
+        return;
+      }
+      if (window.YT && window.YT.Player) {
+        createYoutubePlayer(videoId, autoplay);
+        return;
+      }
+      ytPending = { videoId: videoId, autoplay: autoplay };
+      ensureYoutubeApi();
+    }
+
+    function createYoutubePlayer(videoId, autoplay) {
+      if (!ytContainer) return;
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === "function") {
+        if (ytVideoId !== videoId) {
+          ytVideoId = videoId;
+          if (autoplay) {
+            ytPlayer.loadVideoById(videoId);
+          } else {
+            ytPlayer.cueVideoById(videoId);
+          }
+        } else if (autoplay) {
+          ytPlayer.playVideo();
+        } else {
+          ytPlayer.pauseVideo();
+        }
+        return;
+      }
+      if (ytPlayer && !ytPlayerReady) {
+        return;
+      }
+
+      ytContainer.innerHTML = "";
+      const mount = document.createElement("div");
+      ytContainer.appendChild(mount);
+      ytVideoId = videoId;
+      ytPlayerReady = false;
+      ytPlayer = new window.YT.Player(mount, {
+        width: "100%",
+        height: "100%",
+        videoId: videoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: function () {
+            ytPlayerReady = true;
+            const activeSource = trackSource(tracks[currentTrack]);
+            if (mode !== "youtube" || activeSource.type !== "youtube") return;
+            if (activeSource.id !== ytVideoId) {
+              ytVideoId = activeSource.id;
+              if (playing) {
+                ytPlayer.loadVideoById(ytVideoId);
+              } else {
+                ytPlayer.cueVideoById(ytVideoId);
+              }
+              return;
+            }
+            if (playing) {
+              ytPlayer.playVideo();
+            } else if (typeof ytPlayer.cueVideoById === "function") {
+              ytPlayer.cueVideoById(ytVideoId);
+            }
+          },
+          onStateChange: function (event) {
+            if (mode !== "youtube") return;
+            if (event.data === 1) {
+              playing = true;
+              updatePlayButton();
+              setStatus("");
+            } else if (event.data === 2) {
+              playing = false;
+              updatePlayButton();
+            } else if (event.data === 0) {
+              handleEnded();
+            }
+          },
+          onError: function () {
+            playing = false;
+            updatePlayButton();
+            setStatus("Video YouTube tidak dapat diputar di halaman ini. Coba buka link lagunya.");
+          }
+        }
+      });
+    }
+
+    function syncCurrentMedia(autoplay) {
+      const track = tracks[currentTrack];
+      const source = trackSource(track);
+
+      if (source.type === "none") {
+        mode = "none";
+        currentSourceKey = "";
+        pauseMedia();
+        if (audioPlayer) {
+          audioPlayer.removeAttribute("src");
+          try {
+            audioPlayer.load();
+          } catch (error) {
+            // ignore
+          }
+        }
+        if (mediaEmbed) mediaEmbed.hidden = true;
+        setStatus("Sumber audio belum tersedia untuk lagu ini. Tambahkan link YouTube atau upload file audio lewat admin.");
+        playing = false;
+        updatePlayButton();
+        updateProgressUI();
+        return;
+      }
+
+      setStatus("");
+
+      if (source.type === "audio") {
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.pauseVideo === "function") {
+          try {
+            ytPlayer.pauseVideo();
+          } catch (error) {
+            // ignore
+          }
+        }
+        if (mediaEmbed) mediaEmbed.hidden = true;
+        if (!audioPlayer) {
+          playing = false;
+          updatePlayButton();
+          setStatus("Elemen audio tidak ditemukan di halaman.");
+          return;
+        }
+        mode = "audio";
+        const key = "audio:" + source.src;
+        if (currentSourceKey !== key || !audioPlayer.getAttribute("src")) {
+          currentSourceKey = key;
+          audioPlayer.src = source.src;
+          try {
+            audioPlayer.load();
+          } catch (error) {
+            // ignore
+          }
+        }
+        if (autoplay) {
+          const result = audioPlayer.play();
+          if (result && typeof result.catch === "function") {
+            result.catch(function () {
+              playing = false;
+              updatePlayButton();
+              setStatus("Audio tidak dapat diputar otomatis. Klik PLAY untuk mencoba lagi.");
+            });
+          }
+        } else {
+          try {
+            audioPlayer.pause();
+          } catch (error) {
+            // ignore
+          }
+        }
+        return;
+      }
+
+      mode = "youtube";
+      if (audioPlayer) {
+        try {
+          audioPlayer.pause();
+        } catch (error) {
+          // ignore
+        }
+      }
+      if (mediaEmbed) mediaEmbed.hidden = false;
+      currentSourceKey = "youtube:" + source.id;
+      loadYoutube(source.id, autoplay);
+    }
+
     function setTrack(index, startPlaying) {
       currentTrack = ((index % tracks.length) + tracks.length) % tracks.length;
       elapsed = 0;
-      if (startPlaying !== undefined) playing = startPlaying;
+      playing = startPlaying === undefined ? playing : Boolean(startPlaying);
       updatePlayer();
+      syncCurrentMedia(playing);
       updatePlayButton();
     }
 
     function setPlaying(value) {
-      playing = value;
-      elapsed = Math.min(elapsed, currentDuration());
+      const source = trackSource(tracks[currentTrack]);
+      if (value) {
+        if (source.type === "none") {
+          playing = false;
+          updatePlayButton();
+          setStatus("Sumber audio belum tersedia untuk lagu ini. Tambahkan link YouTube atau upload file audio lewat admin.");
+          return;
+        }
+        playing = true;
+        updatePlayButton();
+        if (mode === source.type && currentSourceKey !== "") {
+          if (mode === "audio" && audioPlayer && audioPlayer.getAttribute("src")) {
+            const result = audioPlayer.play();
+            if (result && typeof result.catch === "function") {
+              result.catch(function () {
+                playing = false;
+                updatePlayButton();
+                setStatus("Audio tidak dapat diputar. Klik PLAY untuk mencoba lagi.");
+              });
+            }
+          } else if (mode === "youtube" && ytPlayer && ytPlayerReady) {
+            ytPlayer.playVideo();
+          } else {
+            syncCurrentMedia(true);
+          }
+        } else {
+          syncCurrentMedia(true);
+        }
+        return;
+      }
+      playing = false;
+      pauseMedia();
       updatePlayButton();
+    }
+
+    function seekToRatio(ratio) {
+      const duration = getDuration();
+      if (duration <= 0) return;
+      const target = Math.min(duration, Math.max(0, ratio * duration));
+      if (mode === "audio" && audioPlayer) {
+        try {
+          audioPlayer.currentTime = target;
+        } catch (error) {
+          // ignore
+        }
+      } else if (mode === "youtube" && ytPlayer && ytPlayerReady && typeof ytPlayer.seekTo === "function") {
+        try {
+          ytPlayer.seekTo(target, true);
+        } catch (error) {
+          // ignore
+        }
+      } else {
+        elapsed = target;
+      }
+      updateProgressUI();
+    }
+
+    if (audioPlayer) {
+      audioPlayer.addEventListener("loadedmetadata", updateProgressUI);
+      audioPlayer.addEventListener("durationchange", updateProgressUI);
+      audioPlayer.addEventListener("timeupdate", function () {
+        if (mode === "audio") updateProgressUI();
+      });
+      audioPlayer.addEventListener("ended", function () {
+        if (mode === "audio") handleEnded();
+      });
+      audioPlayer.addEventListener("play", function () {
+        if (mode === "audio") {
+          playing = true;
+          updatePlayButton();
+        }
+      });
+      audioPlayer.addEventListener("pause", function () {
+        if (mode === "audio" && !audioPlayer.ended && audioPlayer.currentTime > 0 && !audioPlayer.seeking) {
+          playing = false;
+          updatePlayButton();
+        }
+      });
+      audioPlayer.addEventListener("error", function () {
+        if (mode === "audio") {
+          playing = false;
+          updatePlayButton();
+          setStatus("File audio tidak dapat diputar. Pastikan format didukung browser atau unggah ulang file.");
+        }
+      });
     }
 
     if (playlist) {
@@ -365,8 +781,7 @@
       const rect = progressBar.getBoundingClientRect();
       if (rect.width <= 0) return;
       const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      elapsed = ratio * currentDuration();
-      updateProgressUI();
+      seekToRatio(ratio);
     }
 
     if (progressBar) {
@@ -396,46 +811,31 @@
       progressBar.addEventListener("pointercancel", stopDragging);
 
       progressBar.addEventListener("keydown", function (event) {
-        const duration = currentDuration();
+        const duration = getDuration();
+        if (duration <= 0) return;
+        const current = getElapsed();
         if (event.key === "ArrowRight") {
-          elapsed = Math.min(duration, elapsed + 5);
+          seekToRatio((current + 5) / duration);
         } else if (event.key === "ArrowLeft") {
-          elapsed = Math.max(0, elapsed - 5);
+          seekToRatio((current - 5) / duration);
         } else if (event.key === "Home") {
-          elapsed = 0;
+          seekToRatio(0);
         } else if (event.key === "End") {
-          elapsed = duration;
+          seekToRatio(1);
         } else {
           return;
         }
         event.preventDefault();
-        updateProgressUI();
       });
     }
 
-    let lastTick = performance.now();
     window.setInterval(function () {
-      const now = performance.now();
-      const delta = (now - lastTick) / 1000;
-      lastTick = now;
-
       if (!playing) return;
-
-      const duration = currentDuration();
-      elapsed += delta;
-
-      if (elapsed >= duration) {
-        if (tracks.length > 1) {
-          setTrack(currentTrack + 1, true);
-          return;
-        }
-        elapsed = 0;
-        setPlaying(false);
+      if (mode === "audio") {
         updateProgressUI();
-        return;
+      } else if (mode === "youtube" && ytPlayer && ytPlayerReady) {
+        updateProgressUI();
       }
-
-      updateProgressUI();
     }, 250);
 
     updatePlayer();

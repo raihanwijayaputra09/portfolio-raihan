@@ -276,15 +276,20 @@ require APP_PATH . '/includes/public-nav.php';
     <div class="music-text">
       <h2 class="section-title"><?= nl2br(e($musicSectionTitle)) ?></h2>
       <p class="music-desc">
-        Bermusik adalah bagian dari keseharian Raihan &mdash; pernah tergabung dalam grup musik sebagai gitaris dan menciptakan dua lagu saat SMA. Playlist visual ini menemani sesi coding dan belajar.
+        Bermusik adalah bagian dari keseharian Raihan &mdash; pernah tergabung dalam grup musik sebagai gitaris dan menciptakan dua lagu saat SMA. Playlist ini dapat diputar langsung: lagu dengan link YouTube atau file audio yang diunggah lewat admin akan diputar di player ini.
       </p>
       <div class="vinyl" id="vinyl" aria-hidden="true"></div>
     </div>
     <div>
       <div class="now-playing">// NOW PLAYING</div>
       <div class="track-name" id="trackName"><?= e($musicTracks[0]['name'] ?? 'Holiday') ?></div>
-      <div class="track-artist" id="trackArtist"><?= e(($musicTracks[0]['artist'] ?? 'Green Day') . ' - ' . ($musicTracks[0]['album'] ?? 'American Idiot')) ?></div>
+      <div class="track-artist" id="trackArtist"><?= e(trim(($musicTracks[0]['artist'] ?? 'Green Day') . (!empty($musicTracks[0]['album']) ? ' - ' . $musicTracks[0]['album'] : ''))) ?></div>
       <a class="track-external" id="trackExternal" target="_blank" rel="noopener" hidden>Open track -&gt;</a>
+      <div class="media-embed" id="mediaEmbed" hidden>
+        <div class="yt-player" id="ytPlayer"></div>
+      </div>
+      <div class="player-status" id="playerStatus" role="status" aria-live="polite" hidden></div>
+      <audio id="audioPlayer" preload="metadata" hidden></audio>
       <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-fill" id="progressFill"></div>
       </div>

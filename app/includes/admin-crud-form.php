@@ -29,11 +29,50 @@ if ($isEdit) {
 }
 
 if (is_post()) {
+    $existingRow = $row;
+    $uploadedFileFields = [];
+    $filesToDelete = [];
+
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         $errors[] = 'Token form tidak valid.';
     }
 
-    $input = admin_extract_input($config, $_POST);
+    $input = admin_extract_input($config, $_POST, $existingRow);
+
+    if (!$errors) {
+        foreach ($config['fields'] as $field) {
+            if (($field['type'] ?? 'text') !== 'file') {
+                continue;
+            }
+
+            $name = $field['name'];
+            $current = (string) ($existingRow[$name] ?? '');
+
+            if ($name === 'audio_file' && !empty($_POST['remove_audio'])) {
+                $input[$name] = '';
+                if ($current !== '') {
+                    $filesToDelete[] = $current;
+                }
+            }
+
+            $file = $_FILES[$name] ?? null;
+            if (is_array($file) && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                try {
+                    $uploaded = secure_upload($file, admin_music_upload_dir(), audio_upload_mimes(), audio_upload_max_bytes());
+                    if ($uploaded !== null) {
+                        if ($current !== '' && !in_array($current, $filesToDelete, true)) {
+                            $filesToDelete[] = $current;
+                        }
+                        $input[$name] = $uploaded;
+                        $uploadedFileFields[] = $uploaded;
+                    }
+                } catch (Throwable $exception) {
+                    $errors[] = $field['label'] . ': ' . $exception->getMessage();
+                }
+            }
+        }
+    }
+
     if (!$errors) {
         try {
             $errors = array_merge($errors, admin_validate_input($module, $input, $isEdit ? $id : null));
@@ -45,10 +84,23 @@ if (is_post()) {
     if (!$errors) {
         try {
             admin_save($module, $input, $isEdit ? $id : null);
+            foreach (array_unique($filesToDelete) as $oldFile) {
+                delete_uploaded_file($oldFile, admin_music_upload_dir());
+            }
             set_flash('success', $config['title'] . ' berhasil disimpan.');
             redirect_to(admin_module_url($module));
         } catch (Throwable $exception) {
             $errors[] = exception_message($exception);
+        }
+    }
+
+    foreach ($uploadedFileFields as $uploadedFile) {
+        delete_uploaded_file($uploadedFile, admin_music_upload_dir());
+    }
+    foreach ($config['fields'] as $field) {
+        if (($field['type'] ?? 'text') === 'file') {
+            $name = $field['name'];
+            $input[$name] = (string) ($existingRow[$name] ?? '');
         }
     }
 
@@ -75,20 +127,35 @@ require APP_PATH . '/includes/admin-head.php';
       <div class="alert error"><?= e($error) ?></div>
     <?php endforeach; ?>
 
-    <form class="panel" method="post">
+    <form class="panel" method="post" enctype="multipart/form-data">
       <?= csrf_field() ?>
       <div class="form-grid">
         <?php foreach ($config['fields'] as $field): ?>
           <?php
           $type = $field['type'] ?? 'text';
           $value = admin_value($row, $field);
-          $isFull = in_array($type, ['textarea'], true);
+          $isFull = in_array($type, ['textarea', 'file'], true);
           ?>
           <div class="form-row <?= $isFull ? 'full' : '' ?>">
             <label for="<?= e($field['name']) ?>"><?= e($field['label']) ?></label>
 
             <?php if ($type === 'textarea'): ?>
               <textarea class="form-control" id="<?= e($field['name']) ?>" name="<?= e($field['name']) ?>"><?= e($value) ?></textarea>
+            <?php elseif ($type === 'file'): ?>
+              <?php $currentFile = trim((string) $value); ?>
+              <?php if ($currentFile !== '' && $module === 'music'): ?>
+                <div class="current-file">
+                  <div class="current-file-name">File saat ini: <strong><?= e($currentFile) ?></strong></div>
+                  <audio class="audio-preview" controls preload="metadata" src="<?= e(asset_url('uploads/music/' . rawurlencode($currentFile))) ?>"></audio>
+                  <?php if ($isEdit): ?>
+                    <label class="checkbox-row">
+                      <input type="checkbox" name="remove_audio" value="1">
+                      <span>Hapus file audio saat ini</span>
+                    </label>
+                  <?php endif; ?>
+                </div>
+              <?php endif; ?>
+              <input class="form-control" type="file" id="<?= e($field['name']) ?>" name="<?= e($field['name']) ?>" accept="<?= e($field['accept'] ?? '') ?>">
             <?php elseif ($type === 'select'): ?>
               <select class="form-control" id="<?= e($field['name']) ?>" name="<?= e($field['name']) ?>">
                 <option value="">- pilih -</option>

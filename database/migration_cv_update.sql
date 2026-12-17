@@ -21,3 +21,6 @@ ALTER TABLE skills
 
 ALTER TABLE profile
   ADD COLUMN phone VARCHAR(30) NULL AFTER email;
+
+ALTER TABLE music_tracks
+  ADD COLUMN audio_file VARCHAR(255) NULL AFTER external_url;

@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS if0_42030752_ehan
+CREATE DATABASE IF NOT EXISTS portfolio_raihan
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE if0_42030752_ehan;
+USE portfolio_raihan;
 
 CREATE TABLE IF NOT EXISTS admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -151,6 +151,7 @@ CREATE TABLE IF NOT EXISTS music_tracks (
   album VARCHAR(120) NULL,
   duration VARCHAR(10) NULL,
   external_url VARCHAR(255) NULL,
+  audio_file VARCHAR(255) NULL,
   sort_order INT DEFAULT 0,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

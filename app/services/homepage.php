@@ -452,15 +452,34 @@ function homepage_social_links(): array
     }
 }
 
+function homepage_music_payload(array $rows): array
+{
+    return array_map(static function (array $row): array {
+        $audioFile = trim((string) ($row['audio_file'] ?? ''));
+        $externalUrl = trim((string) ($row['external_url'] ?? ''));
+
+        return [
+            'name' => (string) ($row['name'] ?? ''),
+            'artist' => (string) ($row['artist'] ?? ''),
+            'album' => (string) ($row['album'] ?? ''),
+            'duration' => (string) ($row['duration'] ?? ''),
+            'external_url' => $externalUrl !== '' ? $externalUrl : null,
+            'audio_file' => $audioFile !== '' ? $audioFile : null,
+            'audio_url' => $audioFile !== '' ? asset_url('uploads/music/' . rawurlencode($audioFile)) : null,
+            'youtube_id' => youtube_video_id($externalUrl),
+        ];
+    }, $rows);
+}
+
 function homepage_music_tracks(): array
 {
-    $fallback = [
+    $fallback = homepage_music_payload([
         ['name' => 'Holiday', 'artist' => 'Green Day', 'album' => 'American Idiot', 'duration' => '3:52', 'external_url' => null],
         ['name' => 'Blitzkrieg Bop', 'artist' => 'Ramones', 'album' => 'Ramones', 'duration' => '2:14', 'external_url' => null],
         ['name' => 'Anarchy in the U.K.', 'artist' => 'Sex Pistols', 'album' => 'Never Mind the Bollocks', 'duration' => '3:32', 'external_url' => null],
         ['name' => 'Should I Stay or Should I Go', 'artist' => 'The Clash', 'album' => 'Combat Rock', 'duration' => '3:07', 'external_url' => null],
         ['name' => 'Basket Case', 'artist' => 'Green Day', 'album' => 'Dookie', 'duration' => '3:01', 'external_url' => null],
-    ];
+    ]);
 
     $pdo = db();
     if (!$pdo) {
@@ -469,12 +488,12 @@ function homepage_music_tracks(): array
 
     try {
         $rows = $pdo->query(
-            'SELECT name, artist, album, duration, external_url
+            'SELECT name, artist, album, duration, external_url, audio_file
              FROM music_tracks
              WHERE is_active = 1
              ORDER BY sort_order ASC, id ASC'
         )->fetchAll();
-        return $rows;
+        return homepage_music_payload($rows);
     } catch (Throwable $exception) {
         error_log('homepage_music_tracks failed: ' . $exception->getMessage());
         return $fallback;

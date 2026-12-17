@@ -9,6 +9,7 @@ Web portfolio fullstack **PHP native + MySQL** dengan tampilan cyber-punk/termin
 - Contact form dengan CSRF, honeypot, validasi backend, rate limit per IP, dan penyimpanan pesan ke database.
 - Admin login dengan `password_hash`, `password_verify`, session regeneration, timeout session, dan rate limit login.
 - Admin CRUD: profile + site settings, projects, experiences, achievements/activities, education, skills, hobbies, social links, music playlist, terminal lines, dan inbox pesan kontak.
+- Music player dapat memutar lagu langsung di landing page: tempel link YouTube pada field `YouTube / External URL` atau unggah file audio (MP3, M4A, OGG, WAV, WEBM, AAC, FLAC; maks 15 MB) lewat menu **Music Playlist** di admin.
 - Schema, seed, dan migrasi database tersedia di folder `database`.
 - Desain responsif dengan mobile navigation, dukungan keyboard/focus, dan `prefers-reduced-motion`.
 
@@ -26,7 +27,9 @@ Web portfolio fullstack **PHP native + MySQL** dengan tampilan cyber-punk/termin
 
 ### Database yang sudah pernah terpasang
 
-Jalankan `database/migration_cv_update.sql` sekali (menambah tabel `experiences`, kolom `skills.proficiency`, dan kolom `profile.phone`), lalu import ulang `database/seed.sql` untuk memperbarui konten. Kosongkan database lama jika ingin instalasi bersih.
+Jalankan `database/migration_cv_update.sql` sekali (menambah tabel `experiences`, kolom `skills.proficiency`, `profile.phone`, dan `music_tracks.audio_file`), lalu import ulang `database/seed.sql` untuk memperbarui konten. Kosongkan database lama jika ingin instalasi bersih.
+
+Catatan upload audio: pastikan folder `assets/uploads/music` dapat ditulis oleh PHP/Apache. Jika file audio gagal diunggah, periksa nilai `upload_max_filesize` dan `post_max_size` di `php.ini` (naikkan misalnya ke `20M`/`24M`).
 
 ## Admin Default
 

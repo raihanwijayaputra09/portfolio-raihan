@@ -362,6 +362,31 @@ textarea.form-control {
   line-height: 1.6;
 }
 
+.current-file {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #090909;
+  margin-bottom: 6px;
+}
+
+.current-file-name {
+  color: var(--muted);
+  font-size: 0.68rem;
+  word-break: break-all;
+}
+
+.current-file-name strong {
+  color: var(--text);
+}
+
+.audio-preview {
+  width: 100%;
+  height: 38px;
+  display: block;
+}
+
 .message-body {
   white-space: pre-wrap;
   color: var(--text);
