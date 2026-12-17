@@ -54,6 +54,15 @@ function env_bool(string $key, bool $default = false): bool
 
 function configure_error_handling(): void
 {
+    $logDir = STORAGE_PATH . '/logs';
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0775, true);
+    }
+    if (is_dir($logDir) && is_writable($logDir)) {
+        ini_set('log_errors', '1');
+        ini_set('error_log', $logDir . '/php-error.log');
+    }
+
     if (env_bool('APP_DEBUG', true)) {
         ini_set('display_errors', '1');
         error_reporting(E_ALL);
@@ -61,9 +70,17 @@ function configure_error_handling(): void
     }
 
     ini_set('display_errors', '0');
-    ini_set('log_errors', '1');
-    ini_set('error_log', STORAGE_PATH . '/logs/php-error.log');
-    error_reporting(0);
+    error_reporting(E_ALL);
+}
+
+function exception_message(Throwable $exception): string
+{
+    if (env_bool('APP_DEBUG', true)) {
+        return $exception->getMessage();
+    }
+
+    error_log('Application error: ' . $exception->getMessage());
+    return 'Terjadi kesalahan pada server. Silakan coba lagi.';
 }
 
 function start_secure_session(): void
@@ -102,21 +119,38 @@ function app_url(string $path = ''): string
 
     if (PHP_SAPI !== 'cli' && !empty($_SERVER['HTTP_HOST'])) {
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        $project = basename(BASE_PATH);
-        $needle = '/' . $project . '/';
-        $position = strpos($script, $needle);
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
         $basePath = '';
 
-        if ($position !== false) {
-            $basePath = substr($script, 0, $position + strlen('/' . $project));
+        $projectRoot = realpath(BASE_PATH);
+        $scriptFile = isset($_SERVER['SCRIPT_FILENAME']) ? realpath((string) $_SERVER['SCRIPT_FILENAME']) : false;
+
+        if ($projectRoot !== false && $scriptFile !== false) {
+            $projectRoot = rtrim(str_replace('\\', '/', $projectRoot), '/');
+            $scriptFile = str_replace('\\', '/', $scriptFile);
+
+            if (str_starts_with($scriptFile, $projectRoot . '/')) {
+                $relative = ltrim(substr($scriptFile, strlen($projectRoot)), '/');
+                if ($relative !== '' && str_ends_with($scriptName, '/' . $relative)) {
+                    $basePath = substr($scriptName, 0, -strlen('/' . $relative));
+                }
+            }
         }
 
-        $base = $scheme . '://' . $_SERVER['HTTP_HOST'] . $basePath;
+        if ($basePath === '') {
+            $project = basename(str_replace('\\', '/', BASE_PATH));
+            $needle = '/' . $project . '/';
+            $position = strpos($scriptName, $needle);
+            if ($position !== false) {
+                $basePath = substr($scriptName, 0, $position + strlen('/' . $project));
+            }
+        }
+
+        $base = $scheme . '://' . $_SERVER['HTTP_HOST'] . rtrim($basePath, '/');
     }
 
     if ($base === null) {
-        $base = rtrim((string) env_value('APP_URL', 'http://localhost/portfolio-ehan'), '/');
+        $base = rtrim((string) env_value('APP_URL', 'http://localhost/portfolio-raihan'), '/');
     }
 
     $base = rtrim($base, '/');
@@ -126,7 +160,15 @@ function app_url(string $path = ''): string
 
 function asset_url(string $path): string
 {
-    return app_url('assets/' . ltrim($path, '/'));
+    $relative = ltrim($path, '/');
+    $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    $url = app_url('assets/' . $relative);
+
+    if (is_file($fullPath)) {
+        return $url . '?v=' . rawurlencode((string) filemtime($fullPath));
+    }
+
+    return $url;
 }
 
 function e($value): string
@@ -208,6 +250,25 @@ function current_user_agent(): string
     return substr($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown', 0, 255);
 }
 
+function text_length(string $value): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
+
+function split_lines(?string $text): array
+{
+    if ($text === null || trim($text) === '') {
+        return [];
+    }
+
+    $lines = preg_split('/\r\n|\r|\n/', trim($text)) ?: [];
+    $lines = array_map(static function (string $line): string {
+        return trim(ltrim($line, "-*• \t"));
+    }, $lines);
+
+    return array_values(array_filter($lines, static fn(string $line): bool => $line !== ''));
+}
+
 function slugify(string $value): string
 {
     $value = strtolower(trim($value));
@@ -242,13 +303,18 @@ function category_icon(?string $category): string
         'cyber security' => 'SEC',
         'security' => 'SEC',
         'programming' => 'DEV',
+        'web' => 'WEB',
         'music' => 'GTR',
         'sport' => 'FTS',
         'organization' => 'ORG',
+        'organisasi' => 'ORG',
         'akademik' => 'EDU',
+        'academic' => 'EDU',
+        'competition' => 'CMP',
+        'kompetisi' => 'CMP',
     ];
 
-    return $icons[$key] ?? 'RW';
+    return $icons[$key] ?? 'ACT';
 }
 
 function accent_class(?string $accent): string

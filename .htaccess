@@ -9,5 +9,6 @@ DirectoryIndex index.php index.html
     Require all denied
 </FilesMatch>
 
-ErrorDocument 404 /404.php
-ErrorDocument 500 /500.php
+# Sesuaikan path jika folder proyek di htdocs berbeda dari portfolio-raihan
+ErrorDocument 404 /portfolio-raihan/404.php
+ErrorDocument 500 /portfolio-raihan/500.php

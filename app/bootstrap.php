@@ -12,6 +12,7 @@ if (!env_value('APP_NAME')) {
     load_env_file(BASE_PATH . '/.env.example');
 }
 
+date_default_timezone_set((string) env_value('APP_TIMEZONE', 'Asia/Jakarta'));
 configure_error_handling();
 start_secure_session();
 send_security_headers();

@@ -18,6 +18,7 @@ require APP_PATH . '/includes/public-head.php';
 require APP_PATH . '/includes/public-nav.php';
 ?>
 
+<main id="main-content">
 <section class="page-hero">
   <div class="hero-grid-bg"></div>
   <div class="hero-content">
@@ -43,7 +44,7 @@ require APP_PATH . '/includes/public-nav.php';
       <article class="project-detail-card">
         <div class="section-label">Overview</div>
         <h2 class="section-title"><?= e($project['title']) ?></h2>
-        <p class="about-bio"><?= e($project['description']) ?></p>
+        <p class="about-bio"><?= nl2br(e($project['description'])) ?></p>
         <div class="project-stack">
           <?php foreach (split_stack($project['tech_stack'] ?? '') as $tech): ?>
             <span class="stack-badge"><?= e($tech) ?></span>
@@ -74,6 +75,7 @@ require APP_PATH . '/includes/public-nav.php';
     <p class="about-bio">Project tidak ditemukan atau belum dipublikasikan.</p>
   </section>
 <?php endif; ?>
+</main>
 
 <script src="<?= e(asset_url('js/app.js')) ?>"></script>
 <?php require APP_PATH . '/includes/public-footer.php'; ?>

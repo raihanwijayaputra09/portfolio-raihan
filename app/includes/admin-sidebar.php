@@ -3,16 +3,17 @@ $activeMenu = $activeMenu ?? '';
 $admin = admin_user();
 $menuItems = [
     'dashboard' => ['Dashboard', 'admin/dashboard.php'],
+    'profile' => ['Profile', 'admin/profile/index.php'],
     'projects' => ['Projects', 'admin/projects/index.php'],
-    'achievements' => ['Achievements', 'admin/achievements/index.php'],
+    'experiences' => ['Experience', 'admin/experiences/index.php'],
     'education' => ['Education', 'admin/education/index.php'],
+    'achievements' => ['Activities', 'admin/achievements/index.php'],
     'skills' => ['Skills', 'admin/skills/index.php'],
     'hobbies' => ['Hobbies', 'admin/hobbies/index.php'],
     'social-links' => ['Social Links', 'admin/social-links/index.php'],
     'music' => ['Music', 'admin/music/index.php'],
     'terminal' => ['Terminal', 'admin/terminal/index.php'],
     'messages' => ['Messages', 'admin/messages/index.php'],
-    'profile' => ['Profile', 'admin/profile/index.php'],
 ];
 ?>
 <aside class="admin-sidebar">
