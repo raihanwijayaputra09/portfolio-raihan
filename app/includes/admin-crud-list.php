@@ -11,10 +11,12 @@ $dbError = null;
 try {
     $rows = admin_rows($module);
 } catch (Throwable $exception) {
-    $dbError = $exception->getMessage();
+    $dbError = exception_message($exception);
 }
 
 require APP_PATH . '/includes/admin-head.php';
+
+$booleanColumns = ['is_published', 'is_current', 'is_highlighted', 'is_active'];
 ?>
 <div class="admin-shell">
   <?php require APP_PATH . '/includes/admin-sidebar.php'; ?>
@@ -52,11 +54,14 @@ require APP_PATH . '/includes/admin-head.php';
             <tr>
               <td><?= e($row['id']) ?></td>
               <?php foreach ($config['list'] as $column): ?>
+                <?php $value = $row[$column] ?? ''; ?>
                 <td>
-                  <?php if (in_array($column, ['title', 'name', 'institution_name', 'platform'], true)): ?>
-                    <strong><?= e($row[$column] ?? '') ?></strong>
+                  <?php if (in_array($column, $booleanColumns, true)): ?>
+                    <?= !empty($value) ? 'Yes' : 'No' ?>
+                  <?php elseif (in_array($column, ['title', 'name', 'institution_name', 'platform'], true)): ?>
+                    <strong><?= e($value) ?></strong>
                   <?php else: ?>
-                    <?= e((string) ($row[$column] ?? '')) ?>
+                    <?= e((string) $value) ?>
                   <?php endif; ?>
                 </td>
               <?php endforeach; ?>

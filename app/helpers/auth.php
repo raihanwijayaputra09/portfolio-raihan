@@ -136,6 +136,9 @@ function attempt_admin_login(string $email, string $password, ?string &$error = 
     $pdo->prepare('UPDATE admins SET last_login_at = NOW() WHERE id = :id')
         ->execute(['id' => $admin['id']]);
 
+    $pdo->prepare('DELETE FROM login_attempts WHERE success = 0 AND (email = :email OR ip_address = :ip)')
+        ->execute(['email' => $email, 'ip' => current_ip()]);
+
     record_login_attempt($email, true);
     activity_log((int) $admin['id'], 'login_success', 'Admin login berhasil.');
     clear_old();

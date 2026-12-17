@@ -7,12 +7,14 @@ $typingPhrases = $data['typingPhrases'];
 $skills = $data['skills'];
 $hobbies = $data['hobbies'];
 $education = $data['education'];
+$experiences = $data['experiences'];
 $projects = $data['projects'];
 $achievements = $data['achievements'];
 $socialLinks = $data['socialLinks'];
 $musicTracks = $data['musicTracks'];
 $terminalLines = $data['terminalLines'];
 $heroStats = $data['heroStats'];
+$musicSectionTitle = (string) ($data['musicSectionTitle'] ?? "MUSIC\nIS NOT\nDEAD");
 
 $fullName = $profile['full_name'] ?? 'Raihan Wijayaputra';
 $nameParts = preg_split('/\s+/', trim($fullName)) ?: ['Raihan', 'Wijayaputra'];
@@ -20,12 +22,27 @@ $firstName = strtoupper(array_shift($nameParts) ?: 'Raihan');
 $lastName = strtoupper(implode(' ', $nameParts) ?: 'Wijayaputra');
 $lastSplit = strlen($lastName) > 5 ? [substr($lastName, 0, -5), substr($lastName, -5)] : [$lastName, ''];
 
+$technicalSkills = [];
+$personalSkills = [];
+$languageSkills = [];
+foreach ($skills as $skill) {
+    $category = (string) ($skill['category'] ?? '');
+    if (in_array($category, ['Personal', 'Soft Skill'], true)) {
+        $personalSkills[] = $skill;
+    } elseif ($category === 'Language' || str_starts_with((string) ($skill['name'] ?? ''), 'Bahasa ')) {
+        $languageSkills[] = $skill;
+    } else {
+        $technicalSkills[] = $skill;
+    }
+}
+$aboutTags = array_slice($technicalSkills, 0, 13);
+
 $pageTitle = $fullName . ' - Portfolio';
-$metaDescription = 'Portfolio personal ' . $fullName . ' dengan project, skill, pendidikan, prestasi, dan kontak.';
+$metaDescription = 'Portfolio personal ' . $fullName . ' — mahasiswa S1 Rekayasa Perangkat Lunak UPI dan aspiring fullstack web developer dengan pengalaman PHP native, MySQL, Linux, serta organisasi.';
 require APP_PATH . '/includes/public-head.php';
 require APP_PATH . '/includes/public-nav.php';
 ?>
-
+<main id="main-content">
 <?php if (!$data['dbReady']): ?>
   <div class="db-warning">
     Database belum terhubung. Website tetap tampil memakai fallback data.
@@ -36,30 +53,33 @@ require APP_PATH . '/includes/public-nav.php';
 <section id="hero">
   <div class="hero-grid-bg"></div>
   <div class="hero-content">
-    <div class="hero-eyebrow"><?= e($profile['eyebrow'] ?? '> /home/raihan') ?></div>
+    <div class="hero-eyebrow"><?= e($profile['eyebrow'] ?? '> /home/raihan — Aspiring Fullstack Web Developer') ?></div>
     <h1 class="hero-name">
       <span class="glitch" data-text="<?= e($firstName) ?>"><?= e($firstName) ?></span><br>
       <?= e($lastSplit[0]) ?><span style="color:var(--punk)"><?= e($lastSplit[1]) ?></span>
     </h1>
     <div class="hero-tagline">
-      <span class="t1">CODE</span> . <span class="t2">PUNK</span> . <span class="t3">FUTSAL</span>
+      <span class="t1">CODE</span> &middot; <span class="t2">MUSIC</span> &middot; <span class="t3">PRESENT</span>
     </div>
     <div class="hero-typing" id="typingText"></div>
     <div class="hero-cta">
       <a href="#portfolio" class="btn btn-primary">./view_projects.sh</a>
       <a href="#contact" class="btn btn-ghost">./contact.sh</a>
-      <a href="<?= e(app_url('admin/login.php')) ?>" class="btn btn-ghost">./admin.sh</a>
     </div>
   </div>
-  <div class="hero-deco">RW</div>
+  <div class="hero-deco" aria-hidden="true">RW</div>
   <div class="hero-stats">
     <div class="stat-item">
       <div class="stat-num" id="projCount">0</div>
       <div class="stat-label">Projects</div>
     </div>
     <div class="stat-item">
-      <div class="stat-num" id="achCount">0</div>
-      <div class="stat-label">Awards</div>
+      <div class="stat-num" id="actCount">0</div>
+      <div class="stat-label">Activities</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="memberCount">0</div>
+      <div class="stat-label">Org Members</div>
     </div>
     <div class="stat-item">
       <div class="stat-num" id="yearCount">0</div>
@@ -74,15 +94,15 @@ require APP_PATH . '/includes/public-nav.php';
       <div class="section-label">About Me</div>
       <h2 class="section-title">WHO<br>AM I?</h2>
       <p class="about-bio">
-        <span class="highlight"><?= e($fullName) ?></span> -
+        <span class="highlight"><?= e($fullName) ?></span> &mdash;
         <?= e($profile['about'] ?? '') ?>
       </p>
       <?php if (!empty($profile['about_extra'])): ?>
         <p class="about-bio"><?= e($profile['about_extra']) ?></p>
       <?php endif; ?>
       <div class="about-tags">
-        <?php foreach ($skills as $index => $skill): ?>
-          <span class="tag <?= $index < 3 ? 'acid' : ($index === 5 ? 'punk' : '') ?>">
+        <?php foreach ($aboutTags as $index => $skill): ?>
+          <span class="tag <?= $index < 3 ? 'acid' : ($index === 6 ? 'punk' : '') ?>">
             <?= e($skill['name']) ?>
           </span>
         <?php endforeach; ?>
@@ -100,6 +120,48 @@ require APP_PATH . '/includes/public-nav.php';
   </div>
 </section>
 
+<section id="skills">
+  <div class="section-label">Skills</div>
+  <h2 class="section-title">TOOLS &amp;<br>CAPABILITIES</h2>
+  <div class="skills-grid">
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Technical Skills</div>
+      <ul class="skill-list">
+        <?php foreach ($technicalSkills as $skill): ?>
+          <li class="skill-item">
+            <span class="skill-name"><?= e($skill['name']) ?></span>
+            <span class="skill-meta">
+              <?= e($skill['category'] ?? '') ?>
+              <?php if (!empty($skill['proficiency'])): ?>
+                &middot; <?= e($skill['proficiency']) ?>
+              <?php endif; ?>
+            </span>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Personal Skills</div>
+      <div class="skill-tags">
+        <?php foreach ($personalSkills as $skill): ?>
+          <span class="tag"><?= e($skill['name']) ?></span>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Languages</div>
+      <ul class="skill-list">
+        <?php foreach ($languageSkills as $skill): ?>
+          <li class="skill-item">
+            <span class="skill-name"><?= e($skill['name']) ?></span>
+            <span class="skill-meta"><?= e($skill['proficiency'] ?? '') ?></span>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section id="education">
   <div class="section-label">Education</div>
   <h2 class="section-title">LEARNING<br>PATH</h2>
@@ -112,7 +174,7 @@ require APP_PATH . '/includes/public-nav.php';
         <div class="edu-major">
           <?= e($item['level']) ?>
           <?php if (!empty($item['major'])): ?>
-            . <?= e($item['major']) ?>
+            &middot; <?= e($item['major']) ?>
           <?php endif; ?>
         </div>
         <?php if (!empty($item['description'])): ?>
@@ -124,13 +186,44 @@ require APP_PATH . '/includes/public-nav.php';
   </div>
 </section>
 
+<section id="experience">
+  <div class="section-label">Experience</div>
+  <h2 class="section-title">TECHNICAL &amp;<br>ORGANIZATION</h2>
+  <div class="experience-grid">
+    <?php foreach ($experiences as $experience): ?>
+      <article class="exp-card reveal">
+        <div class="exp-top">
+          <span class="exp-category"><?= e($experience['category'] ?? 'Pengalaman') ?></span>
+          <?php if (!empty($experience['period'])): ?>
+            <span class="exp-period"><?= e($experience['period']) ?></span>
+          <?php endif; ?>
+        </div>
+        <h3 class="exp-title"><?= e($experience['title']) ?></h3>
+        <?php if (!empty($experience['organization'])): ?>
+          <div class="exp-org"><?= e($experience['organization']) ?></div>
+        <?php endif; ?>
+        <?php $bullets = split_lines($experience['description'] ?? ''); ?>
+        <?php if ($bullets): ?>
+          <ul class="exp-list">
+            <?php foreach ($bullets as $bullet): ?>
+              <li><?= e($bullet) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+
 <section id="portfolio">
   <div class="section-label">Work</div>
   <h2 class="section-title">SELECTED<br>PROJECTS</h2>
   <div class="portfolio-filter" id="filterBtns">
     <button type="button" class="filter-btn active" data-filter="all">All</button>
     <?php foreach (array_unique(array_map(static fn($p) => (string) ($p['category'] ?? 'web'), $projects)) as $category): ?>
-      <button type="button" class="filter-btn" data-filter="<?= e($category) ?>"><?= e($category) ?></button>
+      <?php if ($category !== ''): ?>
+        <button type="button" class="filter-btn" data-filter="<?= e($category) ?>"><?= e(ucfirst($category)) ?></button>
+      <?php endif; ?>
     <?php endforeach; ?>
   </div>
   <div class="portfolio-grid" id="portfolioGrid">
@@ -140,7 +233,7 @@ require APP_PATH . '/includes/public-nav.php';
           <?= e(str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT)) ?>_<?= e(strtoupper((string) ($project['category'] ?? 'web'))) ?>
         </span>
         <h3 class="project-title"><?= e($project['title']) ?></h3>
-        <p class="project-desc"><?= e($project['description']) ?></p>
+        <p class="project-desc"><?= nl2br(e($project['description'] ?? '')) ?></p>
         <div class="project-stack">
           <?php foreach (split_stack($project['tech_stack'] ?? '') as $tech): ?>
             <span class="stack-badge"><?= e($tech) ?></span>
@@ -152,7 +245,7 @@ require APP_PATH . '/includes/public-nav.php';
             <a href="<?= e($project['github_url']) ?>" class="project-link" target="_blank" rel="noopener">GitHub</a>
           <?php endif; ?>
           <?php if (!empty($project['demo_url']) && $project['demo_url'] !== '#'): ?>
-            <a href="<?= e($project['demo_url']) ?>" class="project-link" target="_blank" rel="noopener">Demo</a>
+            <a href="<?= e($project['demo_url']) ?>" class="project-link" target="_blank" rel="noopener">Live Demo</a>
           <?php endif; ?>
         </div>
       </article>
@@ -161,15 +254,17 @@ require APP_PATH . '/includes/public-nav.php';
 </section>
 
 <section id="achievements">
-  <div class="section-label">Recognition</div>
-  <h2 class="section-title">ACHIEVE<br>MENTS</h2>
+  <div class="section-label">Activities &amp; Competitions</div>
+  <h2 class="section-title">ACTIVITIES<br>&amp; EVENTS</h2>
   <div class="achievements-grid" id="achGrid">
     <?php foreach ($achievements as $achievement): ?>
       <article class="ach-card reveal" data-year="<?= e($achievement['year'] ?? '') ?>">
         <div class="ach-icon"><?= e(category_icon($achievement['category'] ?? '')) ?></div>
-        <div class="ach-year"><?= e($achievement['year'] ?? '') ?></div>
+        <div class="ach-year">
+          <?= e($achievement['organizer'] ?? '') ?><?php if (!empty($achievement['year'])): ?> &middot; <?= e($achievement['year']) ?><?php endif; ?>
+        </div>
         <h3 class="ach-title"><?= e($achievement['title']) ?></h3>
-        <p class="ach-desc"><?= e($achievement['description']) ?></p>
+        <p class="ach-desc"><?= e($achievement['description'] ?? '') ?></p>
       </article>
     <?php endforeach; ?>
   </div>
@@ -179,23 +274,24 @@ require APP_PATH . '/includes/public-nav.php';
   <div class="section-label">Playlist</div>
   <div class="music-wrapper">
     <div class="music-text">
-      <h2 class="section-title">PUNK<br>IS NOT<br>DEAD</h2>
+      <h2 class="section-title"><?= nl2br(e($musicSectionTitle)) ?></h2>
       <p class="music-desc">
-        Playlist visual untuk vibe coding: punk, post-punk, dan energi mentah yang cocok buat debugging session.
+        Bermusik adalah bagian dari keseharian Raihan &mdash; pernah tergabung dalam grup musik sebagai gitaris dan menciptakan dua lagu saat SMA. Playlist visual ini menemani sesi coding dan belajar.
       </p>
-      <div class="vinyl" id="vinyl"></div>
+      <div class="vinyl" id="vinyl" aria-hidden="true"></div>
     </div>
     <div>
       <div class="now-playing">// NOW PLAYING</div>
       <div class="track-name" id="trackName"><?= e($musicTracks[0]['name'] ?? 'Holiday') ?></div>
-      <div class="track-artist" id="trackArtist"><?= e(($musicTracks[0]['artist'] ?? 'Green Day') . ' - ' . ($musicTracks[0]['album'] ?? 'Punk Classics')) ?></div>
-      <div class="progress-bar">
+      <div class="track-artist" id="trackArtist"><?= e(($musicTracks[0]['artist'] ?? 'Green Day') . ' - ' . ($musicTracks[0]['album'] ?? 'American Idiot')) ?></div>
+      <a class="track-external" id="trackExternal" target="_blank" rel="noopener" hidden>Open track -&gt;</a>
+      <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="player-btns">
-        <button type="button" class="ctrl-btn" id="prevBtn">PREV</button>
-        <button type="button" class="ctrl-btn play" id="playBtn">PLAY</button>
-        <button type="button" class="ctrl-btn" id="nextBtn">NEXT</button>
+        <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Lagu sebelumnya">PREV</button>
+        <button type="button" class="ctrl-btn play" id="playBtn" aria-label="Putar lagu">PLAY</button>
+        <button type="button" class="ctrl-btn" id="nextBtn" aria-label="Lagu berikutnya">NEXT</button>
         <span class="time-label" id="timeLabel">0:00 / <?= e($musicTracks[0]['duration'] ?? '3:52') ?></span>
       </div>
       <div class="playlist" id="playlist"></div>
@@ -207,17 +303,26 @@ require APP_PATH . '/includes/public-nav.php';
   <div class="contact-wrapper">
     <div>
       <div class="section-label">Contact</div>
-      <h2 class="contact-bigtext">LET'S<br><span>CONNECT</span><br>IRL.</h2>
+      <h2 class="contact-bigtext">LET'S<br><span>CONNECT</span></h2>
       <p class="contact-sub">
-        Mau ngobrol soal project, kolaborasi, portfolio, cyber security, atau musik punk? Kirim pesan lewat form ini.
+        Mau ngobrol soal project, kolaborasi, pengembangan web, presentasi, atau musik? Kirim pesan lewat form ini atau hubungi langsung melalui kontak di bawah.
       </p>
+      <div class="contact-meta">
+        <span><strong>LOC</strong> <?= e($profile['location'] ?? 'Garut, Jawa Barat') ?></span>
+        <?php if (!empty($profile['phone'])): ?>
+          <span><strong>TEL</strong> <?= e($profile['phone']) ?></span>
+        <?php endif; ?>
+        <?php if (!empty($profile['email'])): ?>
+          <span><strong>MAIL</strong> <?= e($profile['email']) ?></span>
+        <?php endif; ?>
+      </div>
 
       <div class="social-links">
         <?php foreach ($socialLinks as $link): ?>
           <?php $isMail = str_starts_with((string) $link['url'], 'mailto:'); ?>
           <a href="<?= e($link['url']) ?>" class="social-link" <?= $isMail ? '' : 'target="_blank" rel="noopener"' ?>>
             <span><?= e($link['platform']) ?></span>
-            <span class="social-platform"><?= e($link['label']) ?> -></span>
+            <span class="social-platform"><?= e($link['label']) ?> -&gt;</span>
           </a>
         <?php endforeach; ?>
       </div>
@@ -248,19 +353,20 @@ require APP_PATH . '/includes/public-nav.php';
         </div>
       </div>
 
-      <form class="contact-form" action="<?= e(app_url('contact-submit.php')) ?>" method="post" novalidate>
+      <form class="contact-form" id="contactForm" action="<?= e(app_url('contact-submit.php')) ?>" method="post" novalidate>
         <?= csrf_field() ?>
-        <div class="hp-field">
+        <div class="hp-field" aria-hidden="true">
           <label for="website">Website</label>
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
         </div>
 
         <?php if ($message = flash('success')): ?>
-          <div class="alert success"><?= e($message) ?></div>
+          <div class="alert success" role="status"><?= e($message) ?></div>
         <?php endif; ?>
         <?php if ($message = flash('error')): ?>
-          <div class="alert error"><?= e($message) ?></div>
+          <div class="alert error" role="alert"><?= e($message) ?></div>
         <?php endif; ?>
+        <div class="form-alert" id="contactFormAlert" role="alert" hidden></div>
 
         <div class="form-row">
           <label for="name">Nama</label>
@@ -284,12 +390,15 @@ require APP_PATH . '/includes/public-nav.php';
     </div>
   </div>
 </section>
+</main>
 
 <script>
 window.PORTFOLIO_DATA = {
   phrases: <?= json_encode($typingPhrases, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
   tracks: <?= json_encode($musicTracks, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
-  stats: <?= json_encode($heroStats, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
+  stats: <?= json_encode($heroStats, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+  staticForm: false,
+  contactEmail: <?= json_encode((string) ($profile['email'] ?? 'raihanwijayaputra9.0@gmail.com'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
 };
 </script>
 <script src="<?= e(asset_url('js/app.js')) ?>"></script>

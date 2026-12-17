@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a0a0a"/>
+  <g stroke="#a8ff00" stroke-opacity="0.08" stroke-width="1">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
+    <path d="M90 0V630M180 0V630M270 0V630M360 0V630M450 0V630M540 0V630M630 0V630M720 0V630M810 0V630M900 0V630M990 0V630M1080 0V630"/>
+  </g>
+  <rect x="56" y="56" width="1088" height="518" fill="none" stroke="#2a2a2a" stroke-width="2"/>
+  <text x="96" y="150" font-family="Consolas, monospace" font-size="26" fill="#00ffaa" letter-spacing="6">&gt; /home/raihan — PORTFOLIO</text>
+  <text x="92" y="300" font-family="Impact, Arial Black, sans-serif" font-size="124" fill="#f0f0f0" letter-spacing="6">RAIHAN</text>
+  <text x="92" y="420" font-family="Impact, Arial Black, sans-serif" font-size="124" fill="#a8ff00" letter-spacing="6">WIJAYA<tspan fill="#ff2d6b">PUTRA</tspan></text>
+  <rect x="96" y="470" width="160" height="4" fill="#ff2d6b"/>
+  <text x="96" y="530" font-family="Consolas, monospace" font-size="30" fill="#c8c8c8" letter-spacing="3">FULLSTACK WEB DEVELOPER · PHP + MYSQL</text>
+</svg>

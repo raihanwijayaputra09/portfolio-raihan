@@ -1,76 +1,110 @@
-USE portfolio_raihan;
+USE if0_42030752_ehan;
+
+-- Seed ini mereset konten utama (bukan akun admin, pesan kontak, atau log).
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE profile;
+TRUNCATE TABLE site_settings;
+TRUNCATE TABLE education;
+TRUNCATE TABLE experiences;
+TRUNCATE TABLE projects;
+TRUNCATE TABLE achievements;
+TRUNCATE TABLE skills;
+TRUNCATE TABLE hobbies;
+TRUNCATE TABLE social_links;
+TRUNCATE TABLE music_tracks;
+TRUNCATE TABLE terminal_lines;
+SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO admins (name, email, password_hash)
 VALUES
-('Raihan Wijayaputra', 'admin@raihan.test', '$2y$10$jVsPTStcpQxdBYdtNPINqOH/cHEdQYHlgI2ChvXGveiTxggJfKffq');
+('Raihan Wijayaputra', 'admin@raihan.test', '$2y$10$jVsPTStcpQxdBYdtNPINqOH/cHEdQYHlgI2ChvXGveiTxggJfKffq')
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  password_hash = VALUES(password_hash);
 
 INSERT INTO profile (
-  full_name, tagline, eyebrow, about, about_extra, email, github_url,
+  full_name, tagline, eyebrow, about, about_extra, email, phone, github_url,
   linkedin_url, instagram_url, location, availability_status, years_coding
 ) VALUES (
   'Raihan Wijayaputra',
-  'Software Engineering Student | IT Enthusiast | Cyber Security Learner',
-  '> /home/raihan - Software Engineer + Cyber Security + Punk',
-  'Saya Raihan Wijayaputra, mahasiswa Universitas Pendidikan Indonesia jurusan Rekayasa Perangkat Lunak. Saya tertarik pada coding, IT, cyber security, musik punk dengan gitar, futsal, dan sepak bola.',
-  'Stack saya tumbuh dari rasa penasaran dan proses belajar konsisten. Website ini menjadi portfolio digital untuk project, prestasi, pendidikan, skill, dan dokumentasi aktivitas teknologi.',
-  'raihanwijayaputraa@gmail.com',
-  'https://github.com/raihanwijayaputra',
-  'https://linkedin.com/in/raihanwijayaputra',
-  'https://instagram.com/ehan9.0',
-  'Bandung / Garut',
-  'AVAILABLE_FOR_HIRE',
+  'Mahasiswa Rekayasa Perangkat Lunak | Aspiring Fullstack Web Developer',
+  '> /home/raihan — Aspiring Fullstack Web Developer',
+  'Mahasiswa Program Studi Rekayasa Perangkat Lunak di Universitas Pendidikan Indonesia dengan minat kuat pada pengembangan fullstack web application. Sudah membangun aplikasi web fullstack dengan PHP native dan MySQL, serta berpengalaman men-deploy dan melakukan hosting ke server dengan lingkungan Linux.',
+  'Menguasai dasar C++, Python, HTML, CSS, JavaScript, PHP, dan MySQL, serta memahami dasar Git/GitHub dan UI/UX. Berpengalaman sebagai Ketua Smunbay Informatics Technology 19 selama dua periode (± 50 anggota) dan terbiasa melakukan presentasi, sehingga dapat berkontribusi pada pekerjaan teknis maupun penyusunan materi presentasi. Aktif mengembangkan kemampuan coding dan mengikuti kompetisi teknologi.',
+  'raihanwijayaputra9.0@gmail.com',
+  '081368507416',
+  'https://github.com/ehandev',
+  'https://www.linkedin.com/in/raihanwijayaputra',
+  NULL,
+  'Garut, Jawa Barat',
+  'OPEN_TO_OPPORTUNITIES',
   3
 );
 
 INSERT INTO site_settings (setting_key, setting_value) VALUES
-('typing_phrases', 'Software Engineering Student @ UPI|Cyber Security Enthusiast|Punk Guitarist|Futsal Striker|Full-Stack Web Developer|CTF Player & Ethical Hacker'),
-('music_section_title', 'PUNK IS NOT DEAD');
+('typing_phrases', 'Mahasiswa Rekayasa Perangkat Lunak @ UPI|Aspiring Fullstack Web Developer|PHP Native + MySQL|Linux & Web Deployment|Gitaris & Pencipta Lagu'),
+('music_section_title', 'MUSIC\nIS NOT\nDEAD'),
+('organization_members', '50');
 
 INSERT INTO education (institution_name, level, major, start_year, end_year, is_current, description, sort_order) VALUES
-('TK Albayyinah Garut', 'TK', NULL, 2011, 2014, FALSE, 'Pendidikan awal di Garut.', 1),
-('SDN 1 Mangkurakyat', 'SD', NULL, 2014, 2020, FALSE, 'Membangun dasar akademik dan kebiasaan belajar.', 2),
-('SMPN 2 Tarogong Kidul', 'SMP', NULL, 2020, 2023, FALSE, 'Mulai mengenal teknologi dan aktivitas sekolah.', 3),
-('SMAN 19 Garut', 'SMA', NULL, 2023, NULL, FALSE, 'Masa sekolah menengah dengan minat teknologi yang semakin kuat.', 4),
-('Universitas Pendidikan Indonesia', 'Kuliah', 'Rekayasa Perangkat Lunak', 2023, NULL, TRUE, 'Mahasiswa RPL yang fokus belajar web development, backend, database, dan cyber security.', 5);
+('Universitas Pendidikan Indonesia', 'S1', 'Rekayasa Perangkat Lunak', 2026, NULL, TRUE, 'Mahasiswa Program Studi Rekayasa Perangkat Lunak dengan minat kuat pada pengembangan fullstack web application.', 1),
+('SMAN 19 Garut', 'SMA', NULL, 2023, 2026, FALSE, 'Pendidikan menengah.', 2);
 
-INSERT INTO skills (name, category, level, icon, sort_order) VALUES
-('HTML', 'Frontend', 70, 'code', 1),
-('CSS', 'Frontend', 65, 'palette', 2),
-('JavaScript', 'Frontend', 60, 'terminal', 3),
-('PHP', 'Backend', 60, 'server', 4),
-('MySQL', 'Database', 55, 'database', 5),
-('Git & GitHub', 'Tools', 55, 'git', 6),
-('Linux Basic', 'Tools', 50, 'linux', 7),
-('Cyber Security Basic', 'Cyber Security', 45, 'shield', 8),
-('Networking Basic', 'Cyber Security', 45, 'network', 9),
-('Problem Solving', 'Soft Skill', 70, 'brain', 10);
+INSERT INTO experiences (title, organization, period, category, description, sort_order, is_published) VALUES
+('Ketua — Smunbay Informatics Technology 19', 'SMAN 19 Garut', '2023/2024 – 2024/2025', 'Organisasi', 'Memimpin dan mengoordinasikan kegiatan ekstrakurikuler di bidang teknologi informasi.
+Mengelola dan berkoordinasi dengan sekitar 50 anggota.
+Mengembangkan kemampuan kepemimpinan, komunikasi, kerja sama tim, dan tanggung jawab.
+Mendorong anggota mengembangkan kemampuan di bidang teknologi informasi.', 1, TRUE),
+('Fullstack Web Development', 'Pengalaman Teknis', 'Pengembangan Aplikasi Web', 'Teknis', 'Membuat aplikasi berbasis web dari sisi tampilan (front-end), logika server (PHP), hingga database (MySQL).', 2, TRUE),
+('Deployment & Hosting', 'Pengalaman Teknis', 'Server & Hosting', 'Teknis', 'Mengoperasikan dan meng-hosting web fullstack (PHP + MySQL) ke server.', 3, TRUE),
+('Linux', 'Pengalaman Teknis', 'Pengembangan & Pengelolaan Server', 'Teknis', 'Mampu mengoperasikan Linux untuk kebutuhan pengembangan dan pengelolaan server.', 4, TRUE);
 
 INSERT INTO projects (title, slug, description, tech_stack, demo_url, github_url, category, status, is_featured, is_published) VALUES
-('SecureAuth System', 'secureauth-system', 'Sistem autentikasi multi-layer dengan password hashing, rate limiting, session security, dan audit login berbasis PHP + MySQL.', 'PHP 8, MySQL, PDO, Security', '#', '#', 'security', 'development', TRUE, TRUE),
-('RaihanPorto', 'raihanporto', 'Portfolio web app dengan admin-managed content, dark terminal aesthetic, dan implementasi keamanan dasar sampai menengah.', 'PHP, MySQL, HTML, CSS, JS', '#', '#', 'web', 'development', TRUE, TRUE),
-('CTF Write-up Blog', 'ctf-write-up-blog', 'Platform catatan belajar dan write-up CTF dengan kategori, slug rapi, dan halaman detail artikel.', 'PHP, MySQL, Markdown', '#', '#', 'security', 'planning', FALSE, TRUE),
-('Network Scanner CLI', 'network-scanner-cli', 'Tool CLI untuk belajar network scanning dan vulnerability assessment pada lingkungan lab pribadi.', 'PHP CLI, Linux, Bash', '#', '#', 'tools', 'planning', FALSE, TRUE),
-('Student Portal UPI', 'student-portal-upi', 'Web app manajemen tugas dan jadwal kuliah untuk mahasiswa RPL dengan fitur reminder sederhana.', 'PHP, MySQL, Bootstrap', '#', '#', 'web', 'development', FALSE, TRUE),
-('PunkDB Chord Finder', 'punkdb-chord-finder', 'Database chord gitar punk dengan search dan filter berdasarkan band, tuning, dan difficulty.', 'HTML, CSS, Vanilla JS', '#', '#', 'web', 'completed', FALSE, TRUE);
+('Web Portfolio Fullstack CRUD', 'web-portfolio-fullstack-crud', 'Membangun website portfolio fullstack dengan fitur CRUD (Create, Read, Update, Delete) menggunakan PHP native dan MySQL.
+Merancang dan mengelola database MySQL untuk menyimpan serta menampilkan data pada aplikasi.
+Men-deploy dan melakukan hosting aplikasi ke server hingga dapat diakses secara online.', 'PHP Native, MySQL, CRUD, Linux, Deployment & Hosting', 'https://hnzproject.net', NULL, 'web', 'completed', TRUE, TRUE);
 
 INSERT INTO achievements (title, organizer, year, category, description, is_published) VALUES
-('Juara 1 Hackathon UPI', 'UPI', 2024, 'Programming', 'Membangun solusi keamanan web untuk kompetisi internal kampus dalam waktu terbatas.', TRUE),
-('CTF Top 10 Nasional', 'Komunitas Cyber Security', 2024, 'Cyber Security', 'Masuk top 10 kompetisi CTF tingkat nasional pada kategori web exploitation.', TRUE),
-('Band Showcase Kampus', 'Komunitas Musik Kampus', 2023, 'Music', 'Tampil sebagai gitaris punk rock pada acara showcase musik kampus.', TRUE),
-('Juara 3 Futsal Antar-Prodi', 'UPI Cibiru', 2023, 'Sport', 'Menjadi bagian dari tim futsal RPL pada turnamen antar program studi.', TRUE),
-('Sertifikasi Web Security', 'Platform Online', 2023, 'Cyber Security', 'Menyelesaikan sertifikasi keamanan web dasar dengan hasil sangat baik.', TRUE);
+('Olimpiade Sains Nasional — Informatika/Komputer', 'OSN', NULL, 'Programming', 'Peserta Olimpiade Sains Nasional bidang Informatika/Komputer.', TRUE),
+('Bebras Challenge Indonesia', 'Bebras Indonesia', NULL, 'Akademik', 'Peserta Bebras Challenge Indonesia — pengembangan berpikir komputasional dan pemecahan masalah.', TRUE);
+
+INSERT INTO skills (name, category, level, proficiency, icon, sort_order, is_highlighted) VALUES
+('HTML', 'Frontend', 50, 'Dasar', 'code', 1, TRUE),
+('CSS', 'Frontend', 50, 'Dasar', 'palette', 2, TRUE),
+('JavaScript', 'Frontend', 50, 'Dasar', 'terminal', 3, TRUE),
+('C++', 'Programming', 50, 'Dasar', 'code', 4, TRUE),
+('Python', 'Programming', 50, 'Dasar', 'terminal', 5, TRUE),
+('PHP (Native)', 'Backend', 50, 'Dasar', 'server', 6, TRUE),
+('MySQL / SQL', 'Database', 50, 'Dasar', 'database', 7, TRUE),
+('Web Fullstack (PHP + MySQL)', 'Fullstack', 50, NULL, 'layers', 8, TRUE),
+('Deployment & Hosting Web', 'Deployment', 50, NULL, 'cloud', 9, TRUE),
+('Linux', 'Tools', 50, 'Pengoperasian dasar', 'linux', 10, TRUE),
+('Git & GitHub', 'Tools', 50, 'Dasar', 'git', 11, TRUE),
+('UI/UX', 'Design', 50, 'Dasar', 'pen', 12, TRUE),
+('Microsoft Office', 'Tools', 50, NULL, 'file', 13, TRUE),
+('Public Speaking & Presentasi', 'Personal', 50, NULL, 'mic', 14, FALSE),
+('Leadership', 'Personal', 50, NULL, 'users', 15, FALSE),
+('Teamwork', 'Personal', 50, NULL, 'team', 16, FALSE),
+('Communication', 'Personal', 50, NULL, 'chat', 17, FALSE),
+('Problem Solving', 'Personal', 50, NULL, 'brain', 18, FALSE),
+('Adaptability', 'Personal', 50, NULL, 'refresh', 19, FALSE),
+('Curiosity & Continuous Learning', 'Personal', 50, NULL, 'search', 20, FALSE),
+('Responsibility', 'Personal', 50, NULL, 'check', 21, FALSE),
+('Bahasa Indonesia', 'Language', 50, 'Mahir', 'flag', 22, FALSE),
+('Bahasa Sunda', 'Language', 50, 'Mahir', 'flag', 23, FALSE),
+('Bahasa Inggris', 'Language', 50, 'Pemula–Menengah', 'flag', 24, FALSE);
 
 INSERT INTO hobbies (title, description, icon, accent, sort_order) VALUES
-('Software Engineering', 'Build web apps full-stack dari desain database sampai frontend responsive.', 'code', 'acid', 1),
-('Cyber Security', 'Belajar attack vectors, web security, CTF, dan network security secara etis.', 'shield', 'punk', 2),
-('Punk Guitarist', 'Power chords, distorsi, dan musik punk yang raw menjadi energi kreatif.', 'guitar', 'cyan', 3),
-('Futsal Striker', 'Lapangan futsal menjadi tempat latihan visi, kecepatan, dan eksekusi.', 'football', 'acid', 4);
+('Fullstack Web Development', 'Membangun aplikasi web dari tampilan front-end, logika server PHP, hingga database MySQL.', '</>', 'acid', 1),
+('Music & Guitar', 'Pernah tergabung dalam grup musik sebagai gitaris dan menciptakan dua lagu saat SMA.', 'GTR', 'punk', 2),
+('Public Speaking', 'Terbiasa melakukan presentasi dan menyusun materi presentasi untuk kebutuhan teknis maupun non-teknis.', 'PRS', 'cyan', 3),
+('Career Goal', 'Memperdalam fullstack web development, mengikuti kompetisi, memperoleh pengalaman project nyata/freelance, serta membangun karier profesional sebagai Software Engineer.', 'GOAL', 'acid', 4);
 
 INSERT INTO social_links (platform, label, url, sort_order) VALUES
-('GitHub', '@raihanwijayaputra', 'https://github.com/raihanwijayaputra', 1),
-('Instagram', '@ehan9.0', 'https://instagram.com/ehan9.0', 2),
-('LinkedIn', 'Raihan Wijayaputra', 'https://linkedin.com/in/raihanwijayaputra', 3),
-('Email', 'raihanwijayaputraa@gmail.com', 'mailto:raihanwijayaputraa@gmail.com', 4);
+('GitHub', '@ehandev', 'https://github.com/ehandev', 1),
+('LinkedIn', 'Raihan Wijayaputra', 'https://www.linkedin.com/in/raihanwijayaputra', 2),
+('Email', 'raihanwijayaputra9.0@gmail.com', 'mailto:raihanwijayaputra9.0@gmail.com', 3),
+('WhatsApp', '0813-6850-7416', 'https://wa.me/6281368507416', 4);
 
 INSERT INTO music_tracks (name, artist, album, duration, external_url, sort_order) VALUES
 ('Holiday', 'Green Day', 'American Idiot', '3:52', NULL, 1),
@@ -81,14 +115,18 @@ INSERT INTO music_tracks (name, artist, album, duration, external_url, sort_orde
 
 INSERT INTO terminal_lines (line_type, content, sort_order) VALUES
 ('command', 'whoami', 1),
-('output', 'raihan wijayaputra - software engineer & security enthusiast', 2),
+('output', 'raihan wijayaputra — mahasiswa RPL UPI | aspiring fullstack web developer', 2),
 ('blank', NULL, 3),
 ('command', 'cat skills.txt', 4),
-('output', 'PHP / MySQL / HTML / CSS / JS / Linux / Git', 5),
-('output', 'Penetration Testing / CTF / Network Security', 6),
+('output', 'PHP Native · MySQL · HTML · CSS · JS · C++ · Python', 5),
+('output', 'Linux · Git & GitHub · UI/UX · Deployment & Hosting', 6),
 ('blank', NULL, 7),
-('command', 'cat hobbies.txt', 8),
-('output', 'punk guitar / futsal / coding / cyber security', 9),
-('blank', NULL, 10),
-('command', 'echo $STATUS', 11),
-('success', 'open to opportunities - based in Bandung/Garut', 12);
+('command', 'cat org.txt', 8),
+('output', 'Ketua Smunbay Informatics Technology 19 (2023/2024 – 2024/2025)', 9),
+('output', '±50 anggota · Public Speaking · Presentasi', 10),
+('blank', NULL, 11),
+('command', 'cat minat.txt', 12),
+('output', 'Fullstack Web · Technology · Music · Presentation Design', 13),
+('blank', NULL, 14),
+('command', 'echo $STATUS', 15),
+('success', 'open to opportunities · Garut, Jawa Barat', 16);

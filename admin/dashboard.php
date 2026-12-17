@@ -19,7 +19,7 @@ try {
          LIMIT 8'
     )->fetchAll();
 } catch (Throwable $exception) {
-    $dbError = $exception->getMessage();
+    $dbError = exception_message($exception);
 }
 
 require APP_PATH . '/includes/admin-head.php';
@@ -42,7 +42,7 @@ require APP_PATH . '/includes/admin-head.php';
     <?php if ($dbError): ?><div class="alert error"><?= e($dbError) ?></div><?php endif; ?>
 
     <div class="grid-stats">
-      <?php foreach (['projects' => 'Projects', 'achievements' => 'Achievements', 'education' => 'Education', 'skills' => 'Skills', 'messages' => 'Messages', 'hobbies' => 'Hobbies'] as $key => $label): ?>
+      <?php foreach (['projects' => 'Projects', 'experiences' => 'Experience', 'achievements' => 'Activities', 'education' => 'Education', 'skills' => 'Skills', 'messages' => 'Messages', 'hobbies' => 'Hobbies'] as $key => $label): ?>
         <div class="stat-card">
           <div class="stat-num"><?= e((string) ($counts[$key] ?? 0)) ?></div>
           <div class="stat-label"><?= e($label) ?></div>

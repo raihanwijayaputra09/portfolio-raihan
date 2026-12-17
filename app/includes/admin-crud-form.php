@@ -10,7 +10,18 @@ $row = [];
 $errors = [];
 
 if ($isEdit) {
-    $row = admin_find($module, $id);
+    if ($id <= 0) {
+        set_flash('error', 'ID tidak valid.');
+        redirect_to(admin_module_url($module));
+    }
+
+    try {
+        $row = admin_find($module, $id);
+    } catch (Throwable $exception) {
+        set_flash('error', exception_message($exception));
+        redirect_to(admin_module_url($module));
+    }
+
     if (!$row) {
         set_flash('error', 'Data tidak ditemukan.');
         redirect_to(admin_module_url($module));
@@ -23,7 +34,13 @@ if (is_post()) {
     }
 
     $input = admin_extract_input($config, $_POST);
-    $errors = array_merge($errors, admin_validate_input($module, $input, $isEdit ? $id : null));
+    if (!$errors) {
+        try {
+            $errors = array_merge($errors, admin_validate_input($module, $input, $isEdit ? $id : null));
+        } catch (Throwable $exception) {
+            $errors[] = exception_message($exception);
+        }
+    }
 
     if (!$errors) {
         try {
@@ -31,7 +48,7 @@ if (is_post()) {
             set_flash('success', $config['title'] . ' berhasil disimpan.');
             redirect_to(admin_module_url($module));
         } catch (Throwable $exception) {
-            $errors[] = $exception->getMessage();
+            $errors[] = exception_message($exception);
         }
     }
 

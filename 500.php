@@ -7,6 +7,7 @@ $metaDescription = 'Terjadi kesalahan server.';
 require APP_PATH . '/includes/public-head.php';
 require APP_PATH . '/includes/public-nav.php';
 ?>
+<main id="main-content">
 <section class="page-hero">
   <div class="hero-grid-bg"></div>
   <div class="hero-content">
@@ -18,5 +19,6 @@ require APP_PATH . '/includes/public-nav.php';
     </div>
   </div>
 </section>
+</main>
 <script src="<?= e(asset_url('js/app.js')) ?>"></script>
 <?php require APP_PATH . '/includes/public-footer.php'; ?>

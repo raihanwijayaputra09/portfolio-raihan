@@ -24,7 +24,7 @@ function admin_modules(): array
             ],
         ],
         'achievements' => [
-            'title' => 'Achievements',
+            'title' => 'Activities',
             'table' => 'achievements',
             'path' => 'admin/achievements',
             'order' => 'year DESC, created_at DESC',
@@ -33,7 +33,7 @@ function admin_modules(): array
                 ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 150],
                 ['name' => 'organizer', 'label' => 'Organizer', 'type' => 'text', 'max' => 150],
                 ['name' => 'year', 'label' => 'Year', 'type' => 'number', 'min' => 1990, 'max' => 2100],
-                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'options' => ['Akademik' => 'Akademik', 'Cyber Security' => 'Cyber Security', 'Programming' => 'Programming', 'Music' => 'Music', 'Sport' => 'Sport', 'Organization' => 'Organization']],
+                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'options' => ['Akademik' => 'Akademik', 'Programming' => 'Programming', 'Organization' => 'Organization', 'Music' => 'Music', 'Competition' => 'Competition']],
                 ['name' => 'description', 'label' => 'Description', 'type' => 'textarea'],
                 ['name' => 'certificate_image', 'label' => 'Certificate Path', 'type' => 'text', 'max' => 255],
                 ['name' => 'is_published', 'label' => 'Published', 'type' => 'checkbox', 'default' => 1],
@@ -43,7 +43,7 @@ function admin_modules(): array
             'title' => 'Education',
             'table' => 'education',
             'path' => 'admin/education',
-            'order' => 'sort_order ASC, start_year ASC',
+            'order' => 'sort_order ASC, start_year DESC',
             'list' => ['institution_name', 'level', 'major', 'is_current', 'sort_order'],
             'fields' => [
                 ['name' => 'institution_name', 'label' => 'Institution Name', 'type' => 'text', 'required' => true, 'max' => 150],
@@ -57,19 +57,36 @@ function admin_modules(): array
                 ['name' => 'is_published', 'label' => 'Published', 'type' => 'checkbox', 'default' => 1],
             ],
         ],
+        'experiences' => [
+            'title' => 'Experience',
+            'table' => 'experiences',
+            'path' => 'admin/experiences',
+            'order' => 'sort_order ASC, id ASC',
+            'list' => ['title', 'organization', 'period', 'category', 'is_published'],
+            'fields' => [
+                ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 160],
+                ['name' => 'organization', 'label' => 'Organization / Context', 'type' => 'text', 'max' => 150],
+                ['name' => 'period', 'label' => 'Period / Label', 'type' => 'text', 'max' => 100, 'help' => 'Contoh: 2023/2024 – 2024/2025'],
+                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'required' => true, 'options' => ['Organisasi' => 'Organisasi', 'Teknis' => 'Teknis', 'Kompetisi' => 'Kompetisi', 'Lainnya' => 'Lainnya']],
+                ['name' => 'description', 'label' => 'Description', 'type' => 'textarea', 'help' => 'Satu baris akan ditampilkan sebagai satu poin bullet.'],
+                ['name' => 'sort_order', 'label' => 'Sort Order', 'type' => 'number', 'default' => 0],
+                ['name' => 'is_published', 'label' => 'Published', 'type' => 'checkbox', 'default' => 1],
+            ],
+        ],
         'skills' => [
             'title' => 'Skills',
             'table' => 'skills',
             'path' => 'admin/skills',
-            'order' => 'sort_order ASC, name ASC',
-            'list' => ['name', 'category', 'level', 'sort_order', 'is_highlighted'],
+            'order' => 'sort_order ASC, id ASC',
+            'list' => ['name', 'category', 'proficiency', 'sort_order', 'is_highlighted'],
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true, 'max' => 100],
-                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'options' => ['Frontend' => 'Frontend', 'Backend' => 'Backend', 'Database' => 'Database', 'Cyber Security' => 'Cyber Security', 'Tools' => 'Tools', 'Soft Skill' => 'Soft Skill', 'Music' => 'Music', 'Sport' => 'Sport']],
-                ['name' => 'level', 'label' => 'Level', 'type' => 'number', 'min' => 0, 'max' => 100, 'default' => 50],
+                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'required' => true, 'options' => ['Frontend' => 'Frontend', 'Backend' => 'Backend', 'Database' => 'Database', 'Programming' => 'Programming', 'Fullstack' => 'Fullstack', 'Deployment' => 'Deployment', 'Design' => 'Design', 'Tools' => 'Tools', 'Personal' => 'Personal', 'Language' => 'Language', 'Soft Skill' => 'Soft Skill']],
+                ['name' => 'level', 'label' => 'Level (0-100)', 'type' => 'number', 'min' => 0, 'max' => 100, 'default' => 50],
+                ['name' => 'proficiency', 'label' => 'Proficiency Label', 'type' => 'text', 'max' => 60, 'help' => 'Contoh: Dasar, Mahir, Pemula–Menengah, atau kosongkan.'],
                 ['name' => 'icon', 'label' => 'Icon Key', 'type' => 'text', 'max' => 100],
                 ['name' => 'sort_order', 'label' => 'Sort Order', 'type' => 'number', 'default' => 0],
-                ['name' => 'is_highlighted', 'label' => 'Show on Homepage', 'type' => 'checkbox', 'default' => 1],
+                ['name' => 'is_highlighted', 'label' => 'Highlight', 'type' => 'checkbox', 'default' => 1],
             ],
         ],
         'hobbies' => [
@@ -94,9 +111,9 @@ function admin_modules(): array
             'order' => 'sort_order ASC, id ASC',
             'list' => ['platform', 'label', 'url', 'sort_order', 'is_active'],
             'fields' => [
-                ['name' => 'platform', 'label' => 'Platform', 'type' => 'select', 'required' => true, 'options' => ['GitHub' => 'GitHub', 'Instagram' => 'Instagram', 'LinkedIn' => 'LinkedIn', 'Email' => 'Email', 'WhatsApp' => 'WhatsApp', 'Website' => 'Website']],
+                ['name' => 'platform', 'label' => 'Platform', 'type' => 'select', 'required' => true, 'options' => ['GitHub' => 'GitHub', 'LinkedIn' => 'LinkedIn', 'Email' => 'Email', 'WhatsApp' => 'WhatsApp', 'Website' => 'Website']],
                 ['name' => 'label', 'label' => 'Label', 'type' => 'text', 'required' => true, 'max' => 100],
-                ['name' => 'url', 'label' => 'URL', 'type' => 'text', 'required' => true, 'max' => 255],
+                ['name' => 'url', 'label' => 'URL', 'type' => 'text', 'required' => true, 'max' => 255, 'help' => 'Gunakan URL lengkap (https://...) atau mailto:email untuk platform Email.'],
                 ['name' => 'sort_order', 'label' => 'Sort Order', 'type' => 'number', 'default' => 0],
                 ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox', 'default' => 1],
             ],
@@ -203,12 +220,14 @@ function admin_validate_input(string $module, array $data, ?int $id = null): arr
             $errors[] = $field['label'] . ' wajib diisi.';
         }
 
-        if (!empty($field['max']) && strlen((string) $value) > (int) $field['max']) {
+        if (!empty($field['max']) && text_length((string) $value) > (int) $field['max']) {
             $errors[] = $field['label'] . ' maksimal ' . (int) $field['max'] . ' karakter.';
         }
 
-        if ($type === 'url' && $value !== '' && !filter_var($value, FILTER_VALIDATE_URL) && $value !== '#') {
-            $errors[] = $field['label'] . ' harus URL valid.';
+        if ($type === 'url' && $value !== '' && $value !== '#') {
+            if (!filter_var($value, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', (string) $value)) {
+                $errors[] = $field['label'] . ' harus URL http(s) yang valid.';
+            }
         }
 
         if ($type === 'number' && $value !== '') {
@@ -241,11 +260,19 @@ function admin_validate_input(string $module, array $data, ?int $id = null): arr
         $errors[] = 'Duration harus memakai format m:ss.';
     }
 
-    if ($module === 'social-links' && ($data['platform'] ?? '') === 'Email') {
+    if ($module === 'social-links') {
         $url = (string) ($data['url'] ?? '');
-        if (!str_starts_with($url, 'mailto:') || !filter_var(substr($url, 7), FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'URL Email harus format mailto:alamat@email.com.';
+        if (($data['platform'] ?? '') === 'Email') {
+            if (!str_starts_with($url, 'mailto:') || !filter_var(substr($url, 7), FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'URL Email harus format mailto:alamat@email.com.';
+            }
+        } elseif ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url))) {
+            $errors[] = 'URL harus berupa alamat http(s) yang valid.';
         }
+    }
+
+    if ($module === 'experiences' && ($data['category'] ?? '') === '') {
+        $errors[] = 'Category wajib dipilih.';
     }
 
     return $errors;
@@ -278,12 +305,22 @@ function admin_save(string $module, array $data, ?int $id = null): int
         }
     }
 
+    $bindValue = static function (PDOStatement $statement, string $placeholder, $value): void {
+        if ($value === null) {
+            $statement->bindValue($placeholder, null, PDO::PARAM_NULL);
+        } elseif (is_int($value)) {
+            $statement->bindValue($placeholder, $value, PDO::PARAM_INT);
+        } else {
+            $statement->bindValue($placeholder, (string) $value, PDO::PARAM_STR);
+        }
+    };
+
     if ($id) {
         $sets = array_map(static fn($column) => "`{$column}` = :{$column}", $columns);
         $sql = 'UPDATE `' . $config['table'] . '` SET ' . implode(', ', $sets) . ' WHERE id = :id';
         $stmt = $pdo->prepare($sql);
         foreach ($columns as $column) {
-            $stmt->bindValue(':' . $column, $data[$column]);
+            $bindValue($stmt, ':' . $column, $data[$column] ?? null);
         }
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -296,7 +333,7 @@ function admin_save(string $module, array $data, ?int $id = null): int
     $sql = 'INSERT INTO `' . $config['table'] . '` (' . implode(', ', $names) . ') VALUES (' . implode(', ', $placeholders) . ')';
     $stmt = $pdo->prepare($sql);
     foreach ($columns as $column) {
-        $stmt->bindValue(':' . $column, $data[$column]);
+        $bindValue($stmt, ':' . $column, $data[$column] ?? null);
     }
     $stmt->execute();
     $newId = (int) $pdo->lastInsertId();
@@ -329,6 +366,7 @@ function admin_dashboard_counts(): array
         'projects' => 'projects',
         'achievements' => 'achievements',
         'education' => 'education',
+        'experiences' => 'experiences',
         'skills' => 'skills',
         'messages' => 'contact_messages',
         'hobbies' => 'hobbies',
@@ -336,7 +374,12 @@ function admin_dashboard_counts(): array
 
     $counts = [];
     foreach ($tables as $key => $table) {
-        $counts[$key] = (int) $pdo->query('SELECT COUNT(*) FROM `' . $table . '`')->fetchColumn();
+        try {
+            $counts[$key] = (int) $pdo->query('SELECT COUNT(*) FROM `' . $table . '`')->fetchColumn();
+        } catch (Throwable $exception) {
+            error_log('admin_dashboard_counts ' . $table . ' failed: ' . $exception->getMessage());
+            $counts[$key] = 0;
+        }
     }
 
     return $counts;

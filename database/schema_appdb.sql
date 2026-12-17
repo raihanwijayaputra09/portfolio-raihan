@@ -1,6 +1,8 @@
+CREATE DATABASE IF NOT EXISTS if0_42030752_ehan
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
+USE if0_42030752_ehan;
 
 CREATE TABLE IF NOT EXISTS admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -22,11 +24,12 @@ CREATE TABLE IF NOT EXISTS profile (
   about_extra TEXT,
   photo VARCHAR(255),
   email VARCHAR(150),
+  phone VARCHAR(30),
   github_url VARCHAR(255),
   linkedin_url VARCHAR(255),
   instagram_url VARCHAR(255),
   location VARCHAR(150),
-  availability_status VARCHAR(100) DEFAULT 'AVAILABLE_FOR_HIRE',
+  availability_status VARCHAR(100) DEFAULT 'OPEN_TO_OPPORTUNITIES',
   years_coding TINYINT DEFAULT 3,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -53,6 +56,20 @@ CREATE TABLE IF NOT EXISTS education (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_education_order (sort_order, start_year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS experiences (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(160) NOT NULL,
+  organization VARCHAR(150) NULL,
+  period VARCHAR(100) NULL,
+  category VARCHAR(100) DEFAULT 'Teknis',
+  description TEXT NULL,
+  sort_order INT DEFAULT 0,
+  is_published BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_experiences_public (is_published, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS projects (
@@ -93,6 +110,7 @@ CREATE TABLE IF NOT EXISTS skills (
   name VARCHAR(100) NOT NULL,
   category VARCHAR(100),
   level TINYINT DEFAULT 50,
+  proficiency VARCHAR(60) NULL,
   icon VARCHAR(100),
   sort_order INT DEFAULT 0,
   is_highlighted BOOLEAN DEFAULT TRUE,

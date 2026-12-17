@@ -15,16 +15,22 @@ try {
         } else {
             $id = (int) ($_POST['id'] ?? 0);
             $action = (string) ($_POST['action'] ?? '');
-            if ($action === 'read') {
+
+            if ($id <= 0) {
+                $errors[] = 'ID pesan tidak valid.';
+            } elseif ($action === 'read') {
                 $pdo->prepare('UPDATE contact_messages SET is_read = 1 WHERE id = :id')->execute(['id' => $id]);
                 activity_log(admin_id(), 'read_message', 'Menandai pesan ID ' . $id . ' sebagai dibaca.');
                 set_flash('success', 'Pesan ditandai sudah dibaca.');
+                redirect_to('admin/messages/index.php');
             } elseif ($action === 'delete') {
                 $pdo->prepare('DELETE FROM contact_messages WHERE id = :id')->execute(['id' => $id]);
                 activity_log(admin_id(), 'delete_message', 'Menghapus pesan ID ' . $id);
                 set_flash('success', 'Pesan berhasil dihapus.');
+                redirect_to('admin/messages/index.php');
+            } else {
+                $errors[] = 'Aksi tidak dikenal.';
             }
-            redirect_to('admin/messages/index.php');
         }
     }
 
@@ -34,7 +40,7 @@ try {
          ORDER BY is_read ASC, created_at DESC'
     )->fetchAll();
 } catch (Throwable $exception) {
-    $errors[] = $exception->getMessage();
+    $errors[] = exception_message($exception);
     $messages = [];
 }
 
@@ -51,6 +57,7 @@ require APP_PATH . '/includes/admin-head.php';
     </div>
 
     <?php if ($message = flash('success')): ?><div class="alert success"><?= e($message) ?></div><?php endif; ?>
+    <?php if ($message = flash('error')): ?><div class="alert error"><?= e($message) ?></div><?php endif; ?>
     <?php foreach ($errors as $error): ?><div class="alert error"><?= e($error) ?></div><?php endforeach; ?>
 
     <div class="table-wrap">
