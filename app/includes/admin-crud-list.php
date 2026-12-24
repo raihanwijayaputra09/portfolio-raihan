@@ -7,9 +7,11 @@ $activeMenu = $module;
 $adminTitle = $config['title'];
 $rows = [];
 $dbError = null;
+$musicColumnWarning = false;
 
 try {
     $rows = admin_rows($module);
+    $musicColumnWarning = $module === 'music' && !admin_music_audio_column_ready();
 } catch (Throwable $exception) {
     $dbError = exception_message($exception);
 }
@@ -31,6 +33,9 @@ $booleanColumns = ['is_published', 'is_current', 'is_highlighted', 'is_active'];
       </div>
     </div>
 
+    <?php if ($musicColumnWarning): ?>
+      <div class="alert error">Kolom <strong>music_tracks.audio_file</strong> belum ada di database. Jalankan <strong>database/migration_music_audio.sql</strong> agar upload &amp; pemutaran musik aktif.</div>
+    <?php endif; ?>
     <?php if ($message = flash('success')): ?><div class="alert success"><?= e($message) ?></div><?php endif; ?>
     <?php if ($message = flash('error')): ?><div class="alert error"><?= e($message) ?></div><?php endif; ?>
     <?php if ($dbError): ?><div class="alert error"><?= e($dbError) ?></div><?php endif; ?>
@@ -58,6 +63,8 @@ $booleanColumns = ['is_published', 'is_current', 'is_highlighted', 'is_active'];
                 <td>
                   <?php if (in_array($column, $booleanColumns, true)): ?>
                     <?= !empty($value) ? 'Yes' : 'No' ?>
+                  <?php elseif (in_array($column, ['audio_file'], true)): ?>
+                    <?= trim((string) $value) !== '' ? 'Uploaded' : '-' ?>
                   <?php elseif (in_array($column, ['title', 'name', 'institution_name', 'platform'], true)): ?>
                     <strong><?= e($value) ?></strong>
                   <?php else: ?>

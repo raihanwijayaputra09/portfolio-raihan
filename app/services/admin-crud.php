@@ -123,13 +123,14 @@ function admin_modules(): array
             'table' => 'music_tracks',
             'path' => 'admin/music',
             'order' => 'sort_order ASC, id ASC',
-            'list' => ['name', 'artist', 'duration', 'sort_order', 'is_active'],
+            'list' => ['name', 'artist', 'duration', 'audio_file', 'sort_order', 'is_active'],
             'fields' => [
                 ['name' => 'name', 'label' => 'Track Name', 'type' => 'text', 'required' => true, 'max' => 120],
                 ['name' => 'artist', 'label' => 'Artist', 'type' => 'text', 'required' => true, 'max' => 120],
                 ['name' => 'album', 'label' => 'Album', 'type' => 'text', 'max' => 120],
-                ['name' => 'duration', 'label' => 'Duration', 'type' => 'text', 'max' => 10, 'help' => 'Format contoh: 3:52'],
+                ['name' => 'duration', 'label' => 'Duration', 'type' => 'text', 'max' => 10, 'help' => 'Format contoh: 3:52. Akan terisi otomatis saat memilih file audio.'],
                 ['name' => 'external_url', 'label' => 'External URL', 'type' => 'url', 'max' => 255],
+                ['name' => 'audio_file', 'label' => 'Audio File', 'type' => 'file', 'accept' => '.mp3,.m4a,.ogg,.wav,.webm,.flac,audio/*', 'upload_dir' => 'assets/uploads/music', 'preview' => 'audio', 'allowed_mimes' => audio_allowed_mimes(), 'max_bytes' => audio_max_upload_bytes(), 'help' => 'Upload file audio (MP3, M4A, OGG, WAV, WebM, FLAC) maksimal 20 MB. File ini akan diputar pengunjung di section Music homepage.'],
                 ['name' => 'sort_order', 'label' => 'Sort Order', 'type' => 'number', 'default' => 0],
                 ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox', 'default' => 1],
             ],
@@ -148,6 +149,21 @@ function admin_modules(): array
             ],
         ],
     ];
+}
+
+function admin_music_audio_column_ready(): bool
+{
+    $pdo = db();
+    if (!$pdo) {
+        return true;
+    }
+
+    try {
+        $pdo->query('SELECT audio_file FROM music_tracks LIMIT 0');
+        return true;
+    } catch (Throwable $exception) {
+        return false;
+    }
 }
 
 function admin_module(string $module): array
@@ -184,13 +200,18 @@ function admin_find(string $module, int $id): ?array
     return $row ?: null;
 }
 
-function admin_extract_input(array $config, array $source): array
+function admin_extract_input(array $config, array $source, array $existing = []): array
 {
     $data = [];
     foreach ($config['fields'] as $field) {
         $name = $field['name'];
-        if (($field['type'] ?? 'text') === 'checkbox') {
+        $type = $field['type'] ?? 'text';
+        if ($type === 'checkbox') {
             $data[$name] = isset($source[$name]) ? 1 : 0;
+            continue;
+        }
+        if ($type === 'file') {
+            $data[$name] = $existing[$name] ?? null;
             continue;
         }
 
@@ -215,6 +236,10 @@ function admin_validate_input(string $module, array $data, ?int $id = null): arr
         $name = $field['name'];
         $value = $data[$name] ?? '';
         $type = $field['type'] ?? 'text';
+
+        if ($type === 'file') {
+            continue;
+        }
 
         if (!empty($field['required']) && $type !== 'checkbox' && trim((string) $value) === '') {
             $errors[] = $field['label'] . ' wajib diisi.';
@@ -256,7 +281,7 @@ function admin_validate_input(string $module, array $data, ?int $id = null): arr
         }
     }
 
-    if ($module === 'music' && !empty($data['duration']) && !preg_match('/^\d{1,2}:\d{2}$/', (string) $data['duration'])) {
+    if ($module === 'music' && !empty($data['duration']) && !preg_match('/^\d{1,2}:[0-5]\d$/', (string) $data['duration'])) {
         $errors[] = 'Duration harus memakai format m:ss.';
     }
 
@@ -345,8 +370,23 @@ function admin_delete(string $module, int $id): void
 {
     $config = admin_module($module);
     $pdo = db_required();
+    $row = admin_find($module, $id);
     $stmt = $pdo->prepare('DELETE FROM `' . $config['table'] . '` WHERE id = :id');
     $stmt->execute(['id' => $id]);
+
+    if ($row) {
+        foreach ($config['fields'] as $field) {
+            if (($field['type'] ?? 'text') !== 'file') {
+                continue;
+            }
+            $column = $field['name'];
+            if (!empty($row[$column])) {
+                $uploadDir = BASE_PATH . '/' . trim((string) ($field['upload_dir'] ?? 'assets/uploads'), '/');
+                delete_uploaded_file((string) $row[$column], $uploadDir);
+            }
+        }
+    }
+
     activity_log(admin_id(), 'delete_' . $module, 'Menghapus data ID ' . $id);
 }
 

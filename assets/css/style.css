@@ -1149,6 +1149,23 @@ section {
   border-bottom-color: var(--acid);
 }
 
+.player-status {
+  min-height: 18px;
+  margin-top: 10px;
+  color: var(--mid);
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+.player-status:empty {
+  display: none;
+}
+
+.player-status.error {
+  color: #ff8aa8;
+}
+
 .progress-bar {
   height: 2px;
   background: var(--dim);
@@ -1252,6 +1269,14 @@ section {
 .playlist-item small {
   color: var(--mid);
   font-size: 0.65rem;
+}
+
+.playlist-item.has-audio .playlist-meta {
+  color: var(--acid);
+}
+
+.playlist-item .playlist-title {
+  min-width: 0;
 }
 
 .contact-bigtext {

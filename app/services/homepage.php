@@ -461,6 +461,11 @@ function homepage_music_tracks(): array
         ['name' => 'Should I Stay or Should I Go', 'artist' => 'The Clash', 'album' => 'Combat Rock', 'duration' => '3:07', 'external_url' => null],
         ['name' => 'Basket Case', 'artist' => 'Green Day', 'album' => 'Dookie', 'duration' => '3:01', 'external_url' => null],
     ];
+    foreach ($fallback as &$fallbackTrack) {
+        $fallbackTrack['audio_file'] = null;
+        $fallbackTrack['audio_url'] = '';
+    }
+    unset($fallbackTrack);
 
     $pdo = db();
     if (!$pdo) {
@@ -468,12 +473,30 @@ function homepage_music_tracks(): array
     }
 
     try {
-        $rows = $pdo->query(
-            'SELECT name, artist, album, duration, external_url
-             FROM music_tracks
-             WHERE is_active = 1
-             ORDER BY sort_order ASC, id ASC'
-        )->fetchAll();
+        try {
+            $rows = $pdo->query(
+                'SELECT name, artist, album, duration, external_url, audio_file
+                 FROM music_tracks
+                 WHERE is_active = 1
+                 ORDER BY sort_order ASC, id ASC'
+            )->fetchAll();
+        } catch (Throwable $exception) {
+            // Database lama yang belum menjalankan database/migration_music_audio.sql.
+            $rows = $pdo->query(
+                'SELECT name, artist, album, duration, external_url, NULL AS audio_file
+                 FROM music_tracks
+                 WHERE is_active = 1
+                 ORDER BY sort_order ASC, id ASC'
+            )->fetchAll();
+        }
+
+        foreach ($rows as &$row) {
+            $file = basename(trim((string) ($row['audio_file'] ?? '')));
+            $row['audio_file'] = $file !== '' ? $file : null;
+            $row['audio_url'] = $file !== '' ? app_url('assets/uploads/music/' . rawurlencode($file)) : '';
+        }
+        unset($row);
+
         return $rows;
     } catch (Throwable $exception) {
         error_log('homepage_music_tracks failed: ' . $exception->getMessage());

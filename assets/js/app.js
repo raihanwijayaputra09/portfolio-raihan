@@ -224,10 +224,33 @@
     const progressBar = document.getElementById("progressBar");
     const progressFill = document.getElementById("progressFill");
     const playlist = document.getElementById("playlist");
+    const playerStatus = document.getElementById("playerStatus");
+    const audioElement = document.getElementById("musicAudio");
+    const audio = audioElement || document.createElement("audio");
+
+    if (!audioElement) {
+      audio.preload = "metadata";
+      audio.hidden = true;
+      document.body.appendChild(audio);
+    }
 
     let currentTrack = 0;
     let playing = false;
     let elapsed = 0;
+    let usingRealAudio = false;
+
+    function setStatus(message, isError) {
+      if (!playerStatus) return;
+      playerStatus.textContent = message || "";
+      playerStatus.classList.toggle("error", Boolean(isError));
+    }
+
+    function trackAudioUrl(track) {
+      const url = typeof track.audio_url === "string" ? track.audio_url.trim() : "";
+      if (!url) return "";
+      if (!/^(https?:\/\/|\/\/|\/|assets\/)/i.test(url)) return "";
+      return url;
+    }
 
     function parseTime(value) {
       const parts = String(value || "0:00")
@@ -243,23 +266,42 @@
     }
 
     function formatTime(seconds) {
-      const total = Math.max(0, Math.floor(seconds));
+      const safe = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+      const total = Math.max(0, Math.floor(safe));
       const minutes = Math.floor(total / 60);
       const rest = total % 60;
       return minutes + ":" + String(rest).padStart(2, "0");
     }
 
+    function realAudioDuration() {
+      return usingRealAudio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    }
+
     function currentDuration() {
+      const realDuration = realAudioDuration();
+      if (realDuration > 0) return realDuration;
       return parseTime(tracks[currentTrack].duration);
+    }
+
+    function currentElapsed() {
+      if (usingRealAudio) {
+        return Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      }
+      return elapsed;
     }
 
     function updateProgressUI() {
       const duration = currentDuration();
-      const percent = Math.min(100, Math.max(0, (elapsed / duration) * 100));
+      const current = currentElapsed();
+      const percent = duration > 0 ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
+
       if (progressFill) progressFill.style.width = percent + "%";
-      if (progressBar) progressBar.setAttribute("aria-valuenow", String(Math.round(percent)));
+      if (progressBar) {
+        progressBar.setAttribute("aria-valuenow", String(Math.round(percent)));
+        progressBar.setAttribute("aria-valuetext", formatTime(current) + " dari " + formatTime(duration));
+      }
       if (timeLabel) {
-        timeLabel.textContent = formatTime(elapsed) + " / " + formatTime(duration);
+        timeLabel.textContent = formatTime(current) + " / " + formatTime(duration);
       }
     }
 
@@ -269,9 +311,11 @@
         .map(function (track, index) {
           const active = index === currentTrack;
           const meta = [track.artist, track.album].filter(Boolean).join(" - ");
+          const hasAudio = trackAudioUrl(track) !== "";
           return (
             '<button type="button" class="playlist-item' +
             (active ? " active" : "") +
+            (hasAudio ? " has-audio" : "") +
             '" data-index="' +
             index +
             '" aria-pressed="' +
@@ -282,10 +326,10 @@
             "<small>" +
             escapeHtml(meta || track.artist || "") +
             "</small></span>" +
-            "<small>" +
+            '<small class="playlist-meta">' +
+            (hasAudio ? "" : "PREVIEW · ") +
             escapeHtml(track.duration || "0:00") +
-            "</small>" +
-            "</button>"
+            "</small></button>"
           );
         })
         .join("");
@@ -319,18 +363,99 @@
       if (vinyl) vinyl.classList.toggle("playing", playing);
     }
 
-    function setTrack(index, startPlaying) {
-      currentTrack = ((index % tracks.length) + tracks.length) % tracks.length;
-      elapsed = 0;
-      if (startPlaying !== undefined) playing = startPlaying;
-      updatePlayer();
+    function loadTrackAudio(track) {
+      const url = trackAudioUrl(track);
+      if (!url) {
+        usingRealAudio = false;
+        audio.pause();
+        audio.removeAttribute("src");
+        if (typeof audio.load === "function") audio.load();
+        return false;
+      }
+
+      let resolved = "";
+      try {
+        resolved = new URL(url, window.location.href).href;
+      } catch (error) {
+        usingRealAudio = false;
+        return false;
+      }
+
+      usingRealAudio = true;
+      if (audio.src !== resolved) {
+        audio.src = url;
+        if (typeof audio.load === "function") audio.load();
+      } else {
+        try {
+          audio.currentTime = 0;
+        } catch (error) {
+          // Metadata might not be ready yet.
+        }
+      }
+      return true;
+    }
+
+    function playRealAudio() {
+      playing = true;
       updatePlayButton();
+      const promise = audio.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function (error) {
+          if (error && error.name === "AbortError") return;
+          if (!usingRealAudio || !audio.paused) return;
+          playing = false;
+          updatePlayButton();
+          setStatus("Audio tidak dapat diputar. Pastikan file audio tersedia dan formatnya didukung browser.", true);
+        });
+      }
     }
 
     function setPlaying(value) {
-      playing = value;
-      elapsed = Math.min(elapsed, currentDuration());
+      if (value) {
+        if (usingRealAudio) {
+          playRealAudio();
+        } else {
+          elapsed = Math.min(elapsed, currentDuration());
+          playing = true;
+          updatePlayButton();
+        }
+        return;
+      }
+
+      if (usingRealAudio) {
+        playing = false;
+        updatePlayButton();
+        audio.pause();
+      } else {
+        playing = false;
+        updatePlayButton();
+      }
+    }
+
+    function setTrack(index, startPlaying) {
+      if (usingRealAudio) {
+        audio.pause();
+      }
+
+      currentTrack = ((index % tracks.length) + tracks.length) % tracks.length;
+      elapsed = 0;
+      playing = false;
+
+      const track = tracks[currentTrack];
+      const hasAudio = loadTrackAudio(track);
+
+      if (hasAudio) {
+        setStatus("");
+      } else {
+        setStatus("Mode pratinjau visual — file audio belum diunggah untuk lagu ini.");
+      }
+
+      updatePlayer();
       updatePlayButton();
+
+      if (startPlaying === true) {
+        setPlaying(true);
+      }
     }
 
     if (playlist) {
@@ -350,23 +475,53 @@
 
     if (nextBtn) {
       nextBtn.addEventListener("click", function () {
-        setTrack(currentTrack + 1);
+        setTrack(currentTrack + 1, playing);
       });
     }
 
     if (prevBtn) {
       prevBtn.addEventListener("click", function () {
-        setTrack(currentTrack - 1);
+        setTrack(currentTrack - 1, playing);
       });
+    }
+
+    function seekToRatio(ratio) {
+      const clamped = Math.min(1, Math.max(0, ratio));
+      if (usingRealAudio) {
+        const duration = currentDuration();
+        if (duration > 0) {
+          try {
+            audio.currentTime = clamped * duration;
+          } catch (error) {
+            // Ignore seek before metadata is ready.
+          }
+        }
+      } else {
+        elapsed = clamped * currentDuration();
+      }
+      updateProgressUI();
+    }
+
+    function seekToSeconds(seconds) {
+      if (usingRealAudio) {
+        const duration = Math.max(currentDuration(), realAudioDuration());
+        const target = Math.min(Math.max(0, seconds), duration);
+        try {
+          audio.currentTime = target;
+        } catch (error) {
+          // Ignore seek before metadata is ready.
+        }
+      } else {
+        elapsed = Math.min(Math.max(0, seconds), currentDuration());
+      }
+      updateProgressUI();
     }
 
     function seekToClientX(clientX) {
       if (!progressBar) return;
       const rect = progressBar.getBoundingClientRect();
       if (rect.width <= 0) return;
-      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      elapsed = ratio * currentDuration();
-      updateProgressUI();
+      seekToRatio((clientX - rect.left) / rect.width);
     }
 
     if (progressBar) {
@@ -396,22 +551,70 @@
       progressBar.addEventListener("pointercancel", stopDragging);
 
       progressBar.addEventListener("keydown", function (event) {
-        const duration = currentDuration();
+        const current = currentElapsed();
         if (event.key === "ArrowRight") {
-          elapsed = Math.min(duration, elapsed + 5);
+          seekToSeconds(current + 5);
         } else if (event.key === "ArrowLeft") {
-          elapsed = Math.max(0, elapsed - 5);
+          seekToSeconds(current - 5);
         } else if (event.key === "Home") {
-          elapsed = 0;
+          seekToSeconds(0);
         } else if (event.key === "End") {
-          elapsed = duration;
+          seekToSeconds(currentDuration());
         } else {
           return;
         }
         event.preventDefault();
-        updateProgressUI();
       });
     }
+
+    audio.addEventListener("play", function () {
+      if (!usingRealAudio) return;
+      playing = true;
+      updatePlayButton();
+    });
+
+    audio.addEventListener("pause", function () {
+      if (!usingRealAudio) return;
+      if (audio.paused) {
+        playing = false;
+        updatePlayButton();
+      }
+    });
+
+    audio.addEventListener("ended", function () {
+      if (!usingRealAudio) return;
+      if (tracks.length > 1) {
+        setTrack(currentTrack + 1, true);
+        return;
+      }
+      playing = false;
+      elapsed = 0;
+      updatePlayButton();
+      updateProgressUI();
+    });
+
+    audio.addEventListener("loadedmetadata", function () {
+      if (!usingRealAudio) return;
+      updateProgressUI();
+    });
+
+    audio.addEventListener("durationchange", function () {
+      if (!usingRealAudio) return;
+      updateProgressUI();
+    });
+
+    audio.addEventListener("timeupdate", function () {
+      if (!usingRealAudio) return;
+      updateProgressUI();
+    });
+
+    audio.addEventListener("error", function () {
+      if (!usingRealAudio) return;
+      playing = false;
+      updatePlayButton();
+      updateProgressUI();
+      setStatus("File audio gagal dimuat. Pastikan file tersedia dan formatnya didukung browser.", true);
+    });
 
     let lastTick = performance.now();
     window.setInterval(function () {
@@ -420,6 +623,11 @@
       lastTick = now;
 
       if (!playing) return;
+
+      if (usingRealAudio) {
+        updateProgressUI();
+        return;
+      }
 
       const duration = currentDuration();
       elapsed += delta;
@@ -438,8 +646,7 @@
       updateProgressUI();
     }, 250);
 
-    updatePlayer();
-    updatePlayButton();
+    setTrack(0, false);
   });
 
   // ===== SCROLL REVEAL =====

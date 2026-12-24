@@ -89,13 +89,13 @@ Fullstack Web Development, Software Development, Technology, Presentation Design
 3. **Detail project (`project-detail.php?slug=...`)** — deskripsi, tech stack, link demo/GitHub, metadata.
 4. **Contact form** — nama, email, subjek, pesan; validasi client dan server, CSRF, honeypot, rate limit 3 pesan/10 menit/IP, simpan ke `contact_messages`.
 5. **Halaman pendukung** — `blog.php`, `404.php`, `500.php`, serta redirect dari path lama (`about.php`, `projects.php`, `education.php`, `skills.php`, `achievements.php`, `contact.php`) ke section homepage.
-6. **UI/UX** — tema gelap cyber-punk/terminal, mobile navigation, scroll reveal, active nav highlight, playlist player visual, dukungan keyboard dan `prefers-reduced-motion`.
+6. **UI/UX** — tema gelap cyber-punk/terminal, mobile navigation, scroll reveal, active nav highlight, music player visual yang memutar file audio hasil upload admin, dukungan keyboard dan `prefers-reduced-motion`.
 
 ## 5. Admin Panel
 
 - Login aman (`admin/login.php`) dengan CSRF, rate limit, session regeneration, dan timeout 30 menit.
 - Dashboard menampilkan jumlah project, experience, activities, education, skills, messages, hobbies, serta log aktivitas terbaru.
-- CRUD modular: projects, experiences, achievements (Activities), education, skills (termasuk proficiency), hobbies, social links, music playlist, terminal lines.
+- CRUD modular: projects, experiences, achievements (Activities), education, skills (termasuk proficiency), hobbies, social links, music playlist (termasuk upload, ganti, hapus, dan preview file audio), terminal lines.
 - Profile: nama, tagline, eyebrow, about, about extra, email, phone, lokasi, availability, URL GitHub/LinkedIn, years coding, typing phrases, judul section music, dan jumlah anggota organisasi.
 - Messages: tandai dibaca dan hapus pesan.
 - Semua aksi tercatat di `activity_logs`.
