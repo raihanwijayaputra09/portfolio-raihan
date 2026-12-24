@@ -1,17 +1,19 @@
 # 👨‍💻 Portfolio Raihan Wijayaputra
 
-\<p align="center">   \<strong>A Personal Fullstack Developer Portfolio\</strong>   \<br>   Built with Native PHP, MySQL, HTML, CSS, and JavaScript. \</p>
+### A Personal Fullstack Developer Portfolio
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge&logo=php&logoColor=white](https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge\&logo=php\&logoColor=white)" alt="PHP Native">   \<img src="[https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge\&logo=mysql\&logoColor=white)" alt="MySQL">   \<img src="[https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" alt="JavaScript">   \<img src="[https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)" alt="Development Status"> \</p>
+Built with Native PHP, MySQL, HTML, CSS, and JavaScript.
 
-\<p align="center">
-&#x20; \<em>Building digital experiences, exploring technology, and turning ideas into functional applications.\</em>
-\</p>
+![PHP](https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)
+
+*Building digital experiences, exploring technology, and turning ideas into functional applications.*
 
 ---
 
 ## 🚀 About The Project
-
 
 **Portfolio Raihan Wijayaputra** adalah website personal portfolio yang dikembangkan menggunakan PHP Native dan MySQL, dengan pendekatan fullstack development.
 
