@@ -14,6 +14,7 @@ $status = $profile['availability_status'] ?? 'OPEN_TO_OPPORTUNITIES';
     <li><a href="<?= e(app_url('index.php#experience')) ?>">Experience</a></li>
     <li><a href="<?= e(app_url('index.php#portfolio')) ?>">Projects</a></li>
     <li><a href="<?= e(app_url('index.php#achievements')) ?>">Activities</a></li>
+    <li><a href="<?= e(app_url('index.php#music')) ?>">Music</a></li>
     <li><a href="<?= e(app_url('index.php#contact')) ?>">Contact</a></li>
   </ul>
   <div class="nav-status">

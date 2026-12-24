@@ -151,6 +151,7 @@ CREATE TABLE IF NOT EXISTS music_tracks (
   album VARCHAR(120) NULL,
   duration VARCHAR(10) NULL,
   external_url VARCHAR(255) NULL,
+  audio_file VARCHAR(255) NULL,
   sort_order INT DEFAULT 0,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

@@ -8,7 +8,8 @@ Web portfolio fullstack **PHP native + MySQL** dengan tampilan cyber-punk/termin
 - Versi statis standalone (`index.html`) dengan konten yang sama untuk pratinjau tanpa PHP/MySQL.
 - Contact form dengan CSRF, honeypot, validasi backend, rate limit per IP, dan penyimpanan pesan ke database.
 - Admin login dengan `password_hash`, `password_verify`, session regeneration, timeout session, dan rate limit login.
-- Admin CRUD: profile + site settings, projects, experiences, achievements/activities, education, skills, hobbies, social links, music playlist, terminal lines, dan inbox pesan kontak.
+- Admin CRUD: profile + site settings, projects, experiences, achievements/activities, education, skills, hobbies, social links, music playlist (dengan upload, ganti, hapus, dan preview file audio), terminal lines, dan inbox pesan kontak.
+- Player musik di homepage dapat memutar file audio yang diunggah pemilik web (MP3, M4A, OGG, WAV, WebM, FLAC) lengkap dengan play/pause, prev/next, seek, dan auto-next. Lagu tanpa file audio berjalan dalam mode pratinjau visual.
 - Schema, seed, dan migrasi database tersedia di folder `database`.
 - Desain responsif dengan mobile navigation, dukungan keyboard/focus, dan `prefers-reduced-motion`.
 
@@ -27,6 +28,8 @@ Web portfolio fullstack **PHP native + MySQL** dengan tampilan cyber-punk/termin
 ### Database yang sudah pernah terpasang
 
 Jalankan `database/migration_cv_update.sql` sekali (menambah tabel `experiences`, kolom `skills.proficiency`, dan kolom `profile.phone`), lalu import ulang `database/seed.sql` untuk memperbarui konten. Kosongkan database lama jika ingin instalasi bersih.
+
+Untuk mengaktifkan upload & pemutaran musik pada database yang sudah terpasang, jalankan juga `database/migration_music_audio.sql` (menambah kolom `music_tracks.audio_file`). Setelah itu buka **Admin > Music**, isi data lagu, dan upload file audionya. Pastikan `upload_max_filesize` dan `post_max_size` PHP minimal 20 MB agar seluruh batas upload aplikasi bisa dipakai.
 
 ## Admin Default
 
@@ -72,10 +75,12 @@ portfolio-raihan/
 │   ├── includes/               # Head, nav, footer, sidebar, CRUD admin
 │   └── services/               # homepage, contact, admin-crud, upload
 ├── assets/                     # CSS, JS, gambar OG/favicon
+│   └── uploads/music/          # File audio yang diupload dari admin
 ├── database/
 │   ├── schema.sql
 │   ├── seed.sql
-│   └── migration_cv_update.sql
+│   ├── migration_cv_update.sql
+│   └── migration_music_audio.sql
 ├── storage/logs/               # Log error PHP (tidak untuk di-commit)
 ├── .env.example
 ├── .htaccess
@@ -88,7 +93,7 @@ portfolio-raihan/
 - Output dinamis di-escape dengan helper `e()`.
 - Form POST memakai CSRF token; contact form menambahkan honeypot dan rate limit.
 - Password admin disimpan sebagai hash bcrypt.
-- Upload dibatasi tipe MIME dan ekstensi berbahaya.
+- Upload dibatasi tipe MIME dan ekstensi berbahaya; file audio disimpan dengan nama acak di `assets/uploads/music/`.
 - Folder `.sql`, `.env`, log, dan file dokumentasi diblokir lewat `.htaccess`.
 - `.htaccess` memakai `ErrorDocument` dengan path `/portfolio-raihan/...`; sesuaikan jika nama folder di htdocs berbeda.
 
