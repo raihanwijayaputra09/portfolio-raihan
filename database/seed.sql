@@ -1,4 +1,4 @@
-USE if0_42030752_ehan;
+USE ehan;
 
 -- Seed ini mereset konten utama (bukan akun admin, pesan kontak, atau log).
 SET FOREIGN_KEY_CHECKS = 0;

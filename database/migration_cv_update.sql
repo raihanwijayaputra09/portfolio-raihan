@@ -1,6 +1,6 @@
 -- Migrasi untuk database yang sudah terpasang sebelumnya.
 -- Jalankan sekali, lalu import ulang database/seed.sql untuk memperbarui konten CV.
-USE if0_42030752_ehan;
+USE ehan;
 
 CREATE TABLE IF NOT EXISTS experiences (
   id INT AUTO_INCREMENT PRIMARY KEY,

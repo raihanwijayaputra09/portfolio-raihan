@@ -14,11 +14,11 @@ function db(): ?PDO
         return null;
     }
 
-    $host = (string) env_value('DB_HOST', 'sql302.infinityfree.com');
-    $port = (string) env_value('DB_PORT', '3306');
-    $database = (string) env_value('DB_DATABASE', 'if0_42030752_ehan');
-    $username = (string) env_value('DB_USERNAME', 'if0_42030752');
-    $password = (string) env_value('DB_PASSWORD', '5sWlHn2QbRK');
+    $host = (string) env_value('DB_HOST', '');
+    $port = (string) env_value('DB_PORT', '');
+    $database = (string) env_value('DB_DATABASE', '');
+    $username = (string) env_value('DB_USERNAME', '');
+    $password = (string) env_value('DB_PASSWORD', '');
 
     $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
 
