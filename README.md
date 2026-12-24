@@ -1,12 +1,17 @@
 # 👨‍💻 Portfolio Raihan Wijayaputra
 
-\<p align="center">   \<strong>A Personal Fullstack Developer Portfolio\</strong>   \<br>   Built with Native PHP, MySQL, HTML, CSS, and JavaScript.   \<br>\<br>   \<img src="[https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge&logo=php&logoColor=white](https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge\&logo=php\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge\&logo=mysql\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" />   \<img src="[https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)" /> \</p>
+\<p align="center">   \<strong>A Personal Fullstack Developer Portfolio\</strong>   \<br>   Built with Native PHP, MySQL, HTML, CSS, and JavaScript. \</p>
 
-\<p align="center">   \<em>Building digital experiences, exploring technology, and turning ideas into functional applications.\</em> \</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge&logo=php&logoColor=white](https://img.shields.io/badge/PHP-Native-777BB4?style=for-the-badge\&logo=php\&logoColor=white)" alt="PHP Native">   \<img src="[https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge\&logo=mysql\&logoColor=white)" alt="MySQL">   \<img src="[https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" alt="JavaScript">   \<img src="[https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)" alt="Development Status"> \</p>
+
+\<p align="center">
+&#x20; \<em>Building digital experiences, exploring technology, and turning ideas into functional applications.\</em>
+\</p>
 
 ---
 
 ## 🚀 About The Project
+
 
 **Portfolio Raihan Wijayaputra** adalah website personal portfolio yang dikembangkan menggunakan PHP Native dan MySQL, dengan pendekatan fullstack development.
 
@@ -493,10 +498,9 @@ Proyek ini merupakan salah satu bentuk eksplorasi dan implementasi kemampuan dal
 
 Jika ingin berdiskusi, memberikan saran, atau berkolaborasi:
 
-- **GitHub:** [Your GitHub Profile](https://github.com/USERNAME)
-- **Portfolio:** [Your Portfolio URL](https://example.com)
-- **Email:** [Your Public Contact Email](mailto\:your-email@example.com)
-- **LinkedIn:** [Your LinkedIn Profile](https://linkedin.com/in/USERNAME)
+- **GitHub:** [Your GitHub Profile](https://github.com/raihanwijayaputra09)
+- **Portfolio:** [Your Portfolio URL](https://hnzproject.net)
+- **Email:** [Your Public Contact Email](mailto\:raihanwijayaputra9.0@gmail.com)
 
 ---
 
